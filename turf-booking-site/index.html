@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurfTime | Book a cricket turf</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav">
+  <a href="#top" class="logo">TurfTime</a>
+  <a href="#venues" class="btn">Find a turf</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="stage">
+    <canvas id="frames" role="img" aria-label="Batsman hitting a ball in a floodlit turf"></canvas>
+    <div class="shade"></div>
+    <div class="loader" id="loader">Loading <span id="percent">0</span>%</div>
+    <div class="progress"><i id="bar"></i></div>
+  </div>
+  <div class="story">
+    <section><h1>Your next six starts here</h1><p>Find a free cricket turf and book your slot. Scroll to play the shot.</p></section>
+    <section><h2>Play under lights</h2><p>Box cricket, practice nets and full turfs, morning to midnight.</p></section>
+    <section><h2>Pick a slot, bring your team</h2><p>See what’s open today and reserve it in two taps.</p></section>
+  </div>
+</header>
+
+<main id="venues">
+  <h2>Available turfs</h2>
+  <div class="filters">
+    <input id="search" type="search" placeholder="Search by name or area" aria-label="Search turfs">
+    <select id="type" aria-label="Turf type">
+      <option value="">All types</option><option>Box cricket</option><option>Practice nets</option><option>Full turf</option>
+    </select>
+    <select id="slot" aria-label="Time slot"><option value="">Any time</option></select>
+  </div>
+  <p id="count" aria-live="polite"></p>
+  <ul id="list"></ul>
+</main>
+
+<dialog id="dialog">
+  <form method="dialog">
+    <h3 id="dName"></h3>
+    <p id="dInfo"></p>
+    <label>Time slot <select id="dSlot"></select></label>
+    <div class="actions">
+      <button value="cancel" class="btn ghost">Cancel</button>
+      <button value="ok" class="btn">Book slot</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
