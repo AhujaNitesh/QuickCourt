@@ -2,83 +2,81 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QUICKCOURT — Football</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QUICKCOURT | Book a football pitch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <section class="scroll-track" id="scrollTrack" aria-label="Scroll-driven cinematic football intro">
-    <div class="stage" id="stage">
-      <div class="camera-rig" id="cameraRig">
-        <canvas id="introCanvas" width="1920" height="1080"></canvas>
-        <div class="vignette" aria-hidden="true"></div>
-      </div>
+  <nav class="nav">
+    <a href="#top" class="brand">QUICKCOURT</a>
+    <a href="#venues" class="btn">Find a pitch</a>
+  </nav>
 
-      <div class="scene-captions" aria-hidden="true">
-        <div class="caption caption--left" data-start="0" data-end="36" data-anim="char-bounce">
-          <p class="caption-text">Floodlights on. Pitch is yours.</p>
-        </div>
-
-        <div class="caption caption--right" data-start="40" data-end="74" data-anim="top-right">
-          <p class="caption-text">Clean strike. Pure power.</p>
-        </div>
-
-        <div class="caption caption--left" data-start="78" data-end="122" data-anim="slide-left">
-          <p class="caption-text">Every angle. Full pace.</p>
-        </div>
-
-        <div class="caption caption--bottom" data-start="128" data-end="185" data-anim="char-bounce">
-          <p class="caption-text">Back of the net.</p>
-        </div>
-      </div>
-
-      <div class="scroll-cue" id="scrollCue" aria-hidden="true">
-        <span>Scroll to kick off</span>
-      </div>
+  <header class="hero" id="top">
+    <div class="stage">
+      <canvas id="frames" role="img" aria-label="Football kicked under stadium floodlights into the goal net"></canvas>
+      <div class="shade"></div>
+      <div class="loader" id="loader">Loading <span id="percent">0</span>%</div>
+      <div class="progress"><i id="bar"></i></div>
     </div>
 
-    <div class="loader" id="loader" role="status" aria-label="Loading animation">
-      <div class="loader-track">
-        <div class="loader-bar" id="loaderBar"></div>
-      </div>
+    <div class="story">
+      <section class="story-block story-block--left" data-anim="char-bounce">
+        <h1>Floodlights on. Pitch is yours.</h1>
+        <p>Find an open football pitch and book your slot. Scroll to take the shot.</p>
+      </section>
+
+      <section class="story-block story-block--right" data-anim="top-right">
+        <h2>Clean strike. Pure power.</h2>
+        <p>5-a-side cages, 7-a-side arenas and full-size pitches, morning to midnight.</p>
+      </section>
+
+      <section class="story-block story-block--left" data-anim="slide-left">
+        <h2>Every angle. Full pace.</h2>
+        <p>Track open kick-off times today and lock in your squad in two taps.</p>
+      </section>
+
+      <section class="story-block story-block--center" data-anim="char-bounce">
+        <h2>Back of the net.</h2>
+        <p>Step onto pro-grade turf and play under the lights.</p>
+      </section>
     </div>
-  </section>
+  </header>
 
-  <main class="page-content">
-    <section class="editorial-hero reveal">
-      <h1>Built for the beautiful game.</h1>
-      <p>
-        Late-night five-a-side under floodlights or full-pitch fixtures—every
-        touch, pass, and strike starts on the right turf.
-      </p>
-    </section>
-
-    <section class="feature-grid">
-      <article class="feature-card reveal">
-        <h2>Pro-Grade Turf</h2>
-        <p>
-          True ball roll, consistent bounce, and reliable grip in all weather
-          so you play at full speed.
-        </p>
-      </article>
-
-      <article class="feature-card reveal">
-        <h2>Night Floodlights</h2>
-        <p>
-          Crisp stadium lighting tuned to cut glare and keep every run and
-          through-ball sharp.
-        </p>
-      </article>
-
-      <article class="feature-card reveal">
-        <h2>Instant Pitch Booking</h2>
-        <p>
-          Lock in your slot, rally your squad, and step straight onto the grass.
-        </p>
-      </article>
-    </section>
+  <main id="venues">
+    <h2>Available pitches</h2>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search by pitch name or area" aria-label="Search pitches" />
+      <select id="type" aria-label="Pitch format">
+        <option value="">All formats</option>
+        <option>5-a-side</option>
+        <option>7-a-side</option>
+        <option>Full pitch</option>
+      </select>
+      <select id="slot" aria-label="Time slot">
+        <option value="">Any time</option>
+      </select>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <ul id="list"></ul>
   </main>
 
+  <dialog id="dialog">
+    <form method="dialog">
+      <h3 id="dName"></h3>
+      <p id="dInfo"></p>
+      <label>Time slot <select id="dSlot"></select></label>
+      <div class="actions">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="ok" class="btn">Book slot</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
   <script src="script.js"></script>
 </body>
 </html>
