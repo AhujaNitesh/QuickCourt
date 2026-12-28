@@ -1,564 +1,822 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickCourt — Sign in / Register</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --ink: #1a1d21;
-      --muted: #5f6672;
-      --line: rgba(26, 29, 33, 0.1);
-      --white: #ffffff;
-      --lavender: #b9a7ff;
-      --green: #0f6b3e;
-      --danger: #b42318;
-      --danger-soft: #fef3f2;
-      --shadow-pill: 0 8px 24px rgba(20, 24, 38, 0.08);
-      --shadow-card: 0 20px 50px rgba(20, 24, 38, 0.07);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickCourt | Account Access</title>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; min-height: 100vh; }
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
 
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 14% 16%, rgba(255, 224, 196, 0.78), transparent 48%),
-        radial-gradient(circle at 86% 24%, rgba(196, 226, 255, 0.82), transparent 52%),
-        radial-gradient(circle at 50% 60%, rgba(235, 225, 255, 0.55), transparent 55%),
-        #fbfbfd;
-      background-attachment: fixed;
-    }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(120deg, #fff0df, #f5efff, #d9edff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            color: #171717;
+        }
 
-    .frame {
-      width: 100%;
-      min-height: 100vh;
-      padding: 20px clamp(20px, 4vw, 56px) 40px;
-      display: flex;
-      flex-direction: column;
-    }
+        .container {
+            width: 1050px;
+            max-width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 70px;
+        }
 
-    /* Standalone Brand Pill */
-    .pill-nav-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 28px;
-      position: sticky;
-      top: 16px;
-      z-index: 30;
-    }
+        .left-section {
+            padding: 20px;
+        }
 
-    .pill-nav {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      padding: 6px 18px 6px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(26, 29, 33, 0.08);
-      box-shadow: var(--shadow-pill);
-    }
+        .brand {
+            display: inline-block;
+            background: white;
+            padding: 14px 24px;
+            border-radius: 30px;
+            margin-bottom: 65px;
+            font-weight: bold;
+            box-shadow: 0 5px 20px #00000010;
+        }
 
-    .nav-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--green);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
+        .brand span {
+            color: #087443;
+        }
 
-    .nav-brand-text {
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
+        .left-section h1 {
+            font-family: Georgia, serif;
+            font-size: 55px;
+            font-weight: normal;
+            line-height: 1.15;
+            margin-bottom: 25px;
+        }
 
-    /* Centered Auth Shell */
-    .auth-shell {
-      flex: 1;
-      width: 100%;
-      max-width: 1040px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 36px;
-      align-items: center;
-      padding: 16px 0 32px;
-    }
+        .highlight {
+            background: #b7a0ff;
+            border: 2px solid black;
+            padding: 0 12px;
+            border-radius: 9px;
+        }
 
-    /* Left Hero Column */
-    .auth-hero h1 {
-      font-family: "Instrument Serif", Georgia, serif;
-      font-size: clamp(2.8rem, 5.2vw, 4.4rem);
-      font-weight: 400;
-      line-height: 1.08;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
-    }
+        .left-section p {
+            color: #626262;
+            line-height: 1.7;
+            font-size: 17px;
+            margin-bottom: 25px;
+        }
 
-    .highlight-box {
-      display: inline-block;
-      background: var(--lavender);
-      border: 2px solid var(--ink);
-      border-radius: 8px;
-      padding: 0 16px 4px;
-      transform: rotate(-1.2deg);
-      box-shadow: 4px 4px 0 var(--ink);
-      margin: 0 4px;
-    }
+        .info-box {
+            background: #ffffffb8;
+            border: 1px solid #e5e5e5;
+            padding: 20px;
+            border-radius: 17px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
 
-    .auth-hero p {
-      font-size: 1rem;
-      line-height: 1.6;
-      color: var(--muted);
-      max-width: 440px;
-      margin-bottom: 24px;
-    }
+        .right-section {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px #0000000d;
+        }
 
-    .role-note {
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 16px 18px;
-      max-width: 430px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+        .role-switch,
+        .mode-switch {
+            display: flex;
+            background: #f2f3f6;
+            padding: 5px;
+            border-radius: 30px;
+            margin-bottom: 22px;
+        }
 
-    .role-note strong { color: var(--ink); }
+        .role-switch button,
+        .mode-switch button {
+            border: none;
+            background: transparent;
+            flex: 1;
+            padding: 11px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #626262;
+        }
 
-    /* Right Auth Card */
-    .auth-card {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 28px;
-      box-shadow: var(--shadow-card);
-    }
+        .role-switch button.active {
+            background: white;
+            color: black;
+            font-weight: bold;
+            box-shadow: 0 2px 7px #00000012;
+        }
 
-    .role-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #f3f5f8;
-      padding: 5px;
-      border-radius: 999px;
-      margin-bottom: 20px;
-    }
+        .mode-switch {
+            background: transparent;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 0;
+        }
 
-    .role-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
+        .mode-switch button {
+            flex: initial;
+            border: 1px solid #e5e5e5;
+            padding: 9px 18px;
+        }
 
-    .role-btn.active {
-      background: var(--white);
-      color: var(--ink);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    }
+        .mode-switch button.active {
+            background: #087443;
+            color: white;
+            border-color: #087443;
+        }
 
-    .mode-tabs {
-      display: inline-flex;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
+        h2 {
+            font-family: Georgia, serif;
+            font-weight: normal;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
 
-    .mode-btn {
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 7px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
+        .subtitle {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
 
-    .mode-btn.active {
-      background: var(--green);
-      color: #fff;
-      border-color: var(--green);
-    }
+        .form-group {
+            margin-bottom: 15px;
+        }
 
-    .card-title {
-      font-family: "Instrument Serif", Georgia, serif;
-      font-size: 2rem;
-      font-weight: 400;
-      line-height: 1.1;
-      margin-bottom: 4px;
-    }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
 
-    .card-sub {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 20px;
-    }
+        input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #dedede;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+        }
 
-    .form-group { margin-bottom: 14px; }
+        input:focus {
+            border-color: #087443;
+            box-shadow: 0 0 0 2px #08744315;
+        }
 
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
+        .submit-btn {
+            width: 100%;
+            background: #087443;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 3px;
+        }
 
-    input {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      background: #fff;
-      color: var(--ink);
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
+        .submit-btn:hover {
+            background: #065d36;
+        }
 
-    input:focus { border-color: var(--ink); }
-    .hidden { display: none !important; }
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
 
-    .form-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      font-size: 0.82rem;
-    }
+        .bottom-text {
+            text-align: center;
+            font-size: 13px;
+            color: #777;
+            margin-top: 20px;
+        }
 
-    .link-muted {
-      color: var(--green);
-      font-weight: 600;
-      cursor: pointer;
-      background: none;
-      border: none;
-      font-family: inherit;
-      font-size: 0.82rem;
-    }
+        .bottom-text span {
+            font-weight: bold;
+            cursor: pointer;
+            color: #087443;
+        }
 
-    .btn-submit {
-      width: 100%;
-      padding: 12px 18px;
-      border-radius: 999px;
-      border: none;
-      background: var(--ink);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.94rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
+        .hidden {
+            display: none !important;
+        }
 
-    .btn-submit:hover { background: #2f343c; }
-    .btn-submit.owner { background: var(--green); }
-    .btn-submit.owner:hover { background: #0b5330; }
+        .message {
+            margin-top: 15px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+            padding: 10px;
+            border-radius: 8px;
+        }
 
-    .error-banner {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid #f3c6c2;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-      margin-bottom: 14px;
-      display: none;
-    }
+        .error {
+            display: block;
+            background: #ffe8e8;
+            color: #c62828;
+        }
 
-    .error-banner.show { display: block; }
+        .success {
+            display: block;
+            background: #e5f7eb;
+            color: #087443;
+        }
 
-    .footnote {
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 14px;
-    }
+        @media(max-width: 800px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
 
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: var(--ink);
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 60;
-    }
+            .left-section {
+                text-align: center;
+                padding: 5px;
+            }
 
-    .toast.show { opacity: 1; transform: translateY(0); }
+            .brand {
+                margin-bottom: 25px;
+            }
 
-    @media (max-width: 860px) {
-      .auth-shell {
-        grid-template-columns: 1fr;
-        gap: 24px;
-        text-align: center;
-      }
-      .auth-hero p, .role-note { margin-left: auto; margin-right: auto; }
-      .auth-card { text-align: left; }
-    }
-  </style>
+            .left-section h1 {
+                font-size: 40px;
+            }
+
+            .right-section {
+                padding: 25px 20px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <div class="frame">
-    <!-- Standalone Pill Header -->
-    <div class="pill-nav-wrap">
-      <div class="pill-nav">
-        <div class="nav-avatar">◆</div>
-        <span class="nav-brand-text">QuickCourt Account Access</span>
-      </div>
+
+    <div class="container">
+
+        <div class="left-section">
+
+            <div class="brand">
+                <span>◆</span> QuickCourt Account Access
+            </div>
+
+            <h1 id="main-heading">
+                Book a <span class="highlight">Court</span><br>
+                in seconds
+            </h1>
+
+            <p id="main-description">
+                Find available sports facilities, reserve slots,
+                and manage your bookings in one place.
+            </p>
+
+            <div class="info-box" id="info-box">
+                <b>Player access:</b>
+                Reserve hourly slots and manage upcoming bookings.
+            </div>
+
+        </div>
+
+        <div class="right-section">
+
+            <div class="role-switch">
+
+                <button type="button" id="player-btn" class="active">
+                    Player
+                </button>
+
+                <button type="button" id="owner-btn">
+                    Facility Owner
+                </button>
+
+            </div>
+
+            <div class="mode-switch">
+
+                <button type="button" id="login-btn">
+                    Log in
+                </button>
+
+                <button type="button" id="register-btn" class="active">
+                    Register
+                </button>
+
+            </div>
+
+            <h2 id="form-heading">Create a player account</h2>
+
+            <p class="subtitle" id="form-subtitle">
+                Register to reserve nearby courts and manage your bookings.
+            </p>
+
+            <form id="auth-form">
+
+                <div class="form-group" id="name-group">
+
+                    <label for="full-name">Full name</label>
+
+                    <input
+                        type="text"
+                        id="full-name"
+                        placeholder="Enter your full name"
+                    >
+
+                </div>
+
+                <div class="form-group" id="username-group">
+
+                    <label for="username" id="username-label">
+                        Username
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                    >
+
+                </div>
+
+                <div class="form-group hidden" id="business-group">
+
+                    <label for="business-name">Business / Venue Name</label>
+
+                    <input
+                        type="text"
+                        id="business-name"
+                        placeholder="Enter your business name"
+                    >
+
+                </div>
+
+                <div class="form-group" id="email-group">
+
+                    <label for="email" id="email-label">
+                        Email address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="you@example.com"
+                    >
+
+                </div>
+
+                <div class="form-group" id="phone-group">
+
+                    <label for="phone">Phone number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        placeholder="Enter phone number"
+                        maxlength="15"
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                </div>
+
+                <button type="submit" class="submit-btn" id="submit-btn">
+                    Create player account
+                </button>
+
+                <div id="message" class="message"></div>
+
+            </form>
+
+            <div class="bottom-text" id="bottom-text"></div>
+
+        </div>
+
     </div>
 
-    <main class="auth-shell">
-      <!-- Left Editorial Hero -->
-      <section class="auth-hero">
-        <h1 id="hero-heading">
-          Book a <span class="highlight-box">Court</span><br />
-          in seconds
-        </h1>
-        <p id="hero-desc">
-          Sign in to find available turf football, badminton, and table tennis slots nearby,
-          pay in one place, and get your QR ticket instantly.
-        </p>
-        <div class="role-note" id="role-note">
-          <strong>Player access:</strong> Reserve hourly slots and manage your upcoming bookings.
-        </div>
-      </section>
+    <script>
 
-      <!-- Right Auth Card -->
-      <section class="auth-card">
-        <!-- Role Toggle -->
-        <div class="role-switcher" role="tablist" aria-label="Account type">
-          <button type="button" class="role-btn active" data-role="player">Player</button>
-          <button type="button" class="role-btn" data-role="owner">Facility Owner</button>
-        </div>
+        // Backend URL
+        const API_BASE_URL = "http://localhost:8080";
 
-        <!-- Mode Toggle -->
-        <div class="mode-tabs">
-          <button type="button" class="mode-btn active" data-mode="login">Log in</button>
-          <button type="button" class="mode-btn" data-mode="register">Register</button>
-        </div>
+        let role = "PLAYER";
+        let mode = "register";
 
-        <h2 class="card-title" id="card-title">Welcome back</h2>
-        <p class="card-sub" id="card-sub">Log in to book courts and manage your slots.</p>
+        const authForm = document.getElementById("auth-form");
+        const message = document.getElementById("message");
+        const submitBtn = document.getElementById("submit-btn");
 
-        <div class="error-banner" id="error-banner"></div>
+        const usernameInput = document.getElementById("username");
 
-        <form id="auth-form">
-          <div class="form-group hidden" id="field-name">
-            <label for="input-name">Full name</label>
-            <input id="input-name" type="text" placeholder="Enter your name" />
-          </div>
+        // Role selection
 
-          <div class="form-group hidden" id="field-business">
-            <label for="input-business">Business or venue name</label>
-            <input id="input-business" type="text" placeholder="e.g. Urban Sports Arena" />
-          </div>
+        document.getElementById("player-btn").addEventListener("click", () => {
+            role = "PLAYER";
+            updateUI();
+        });
 
-          <div class="form-group">
-            <label for="input-email" id="label-email">Email address</label>
-            <input id="input-email" type="email" placeholder="you@example.com" required />
-          </div>
+        document.getElementById("owner-btn").addEventListener("click", () => {
+            role = "OWNER";
+            updateUI();
+        });
 
-          <div class="form-group">
-            <label for="input-password">Password</label>
-            <input id="input-password" type="password" placeholder="Enter your password" required />
-          </div>
+        // Login and registration selection
 
-          <div class="form-row" id="forgot-row">
-            <span style="color:var(--muted);">Demo accounts save in browser storage</span>
-            <button type="button" class="link-muted" id="forgot-btn">Forgot password?</button>
-          </div>
+        document.getElementById("login-btn").addEventListener("click", () => {
+            mode = "login";
+            updateUI();
+        });
 
-          <button type="submit" class="btn-submit" id="submit-btn">Log in as player</button>
-        </form>
+        document.getElementById("register-btn").addEventListener("click", () => {
+            mode = "register";
+            updateUI();
+        });
 
-        <p class="footnote" id="footnote"></p>
-      </section>
-    </main>
-  </div>
+        // Message functions
 
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const USERS_KEY = "quickcourt_users_v1";
-    const SESSION_KEY = "quickcourt_current_user_v1";
-
-    let role = "player"; // "player" | "owner"
-    let mode = "login";  // "login" | "register"
-
-    const errorBanner = document.getElementById("error-banner");
-    const toastEl = document.getElementById("toast");
-
-    function loadUsers() {
-      try {
-        const raw = localStorage.getItem(USERS_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return [
-        { role: "player", name: "Demo Player", email: "player@quickcourt.demo", password: "demo" },
-        { role: "owner", name: "Demo Owner", business: "Urban Sports Arena", email: "owner@quickcourt.demo", password: "demo" }
-      ];
-    }
-
-    function saveUsers(users) {
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2800);
-    }
-
-    function showError(msg) {
-      errorBanner.textContent = msg;
-      errorBanner.classList.add("show");
-    }
-
-    function clearError() {
-      errorBanner.classList.remove("show");
-      errorBanner.textContent = "";
-    }
-
-    function updateUI() {
-      clearError();
-
-      document.querySelectorAll(".role-btn").forEach(b => b.classList.toggle("active", b.dataset.role === role));
-      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-
-      const isOwner = role === "owner";
-      const isRegister = mode === "register";
-
-      document.getElementById("hero-heading").innerHTML = isOwner
-        ? `Manage <span class="highlight-box">Turfs</span><br />all in one place`
-        : `Book a <span class="highlight-box">Court</span><br />in seconds`;
-
-      document.getElementById("hero-desc").textContent = isOwner
-        ? "List your ground or court, manage hourly availability, verify QR tickets at the gate, and track payouts with a ₹500/month owner plan."
-        : "Sign in to find available turf football, badminton, and table tennis slots nearby, pay in one place, and get your QR ticket instantly.";
-
-      document.getElementById("role-note").innerHTML = isOwner
-        ? `<strong>Owner membership:</strong> ₹500/month. New venues go live in player search only after admin approval.`
-        : `<strong>Player access:</strong> Reserve hourly slots and manage your upcoming bookings.`;
-
-      if (isOwner) {
-        document.getElementById("card-title").textContent = isRegister ? "Register as an owner" : "Sign in as an owner";
-        document.getElementById("card-sub").textContent = isRegister
-          ? "Create your owner account, then submit your venue for review."
-          : "Manage your grounds, courts and incoming bookings.";
-        document.getElementById("label-email").textContent = "Business email";
-        document.getElementById("input-email").placeholder = "you@venue.example";
-      } else {
-        document.getElementById("card-title").textContent = isRegister ? "Create a player account" : "Welcome back";
-        document.getElementById("card-sub").textContent = isRegister
-          ? "Register to reserve nearby courts and manage your bookings."
-          : "Log in to book courts and manage your slots.";
-        document.getElementById("label-email").textContent = "Email address";
-        document.getElementById("input-email").placeholder = "you@example.com";
-      }
-
-      document.getElementById("field-name").classList.toggle("hidden", !isRegister);
-      document.getElementById("field-business").classList.toggle("hidden", !(isRegister && isOwner));
-      document.getElementById("forgot-row").classList.toggle("hidden", isRegister);
-      document.getElementById("input-password").placeholder = isRegister ? "Create a password" : "Enter your password";
-
-      const submitBtn = document.getElementById("submit-btn");
-      submitBtn.classList.toggle("owner", isOwner);
-      if (isRegister) {
-        submitBtn.textContent = isOwner ? "Create owner account" : "Create player account";
-      } else {
-        submitBtn.textContent = isOwner ? "Log in as owner" : "Log in as player";
-      }
-
-      document.getElementById("footnote").innerHTML = isRegister
-        ? `Already have an account? Switch to <strong>Log in</strong> above.`
-        : `Demo login: <strong>${isOwner ? "owner@quickcourt.demo" : "player@quickcourt.demo"}</strong> / password: <strong>demo</strong>`;
-    }
-
-    document.querySelectorAll(".role-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        role = btn.dataset.role;
-        updateUI();
-      });
-    });
-
-    document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        mode = btn.dataset.mode;
-        updateUI();
-      });
-    });
-
-    document.getElementById("forgot-btn").addEventListener("click", () => {
-      showToast("Demo mode: use password 'demo' or register a new account.");
-    });
-
-    document.getElementById("auth-form").addEventListener("submit", e => {
-      e.preventDefault();
-      clearError();
-
-      const email = document.getElementById("input-email").value.trim().toLowerCase();
-      const password = document.getElementById("input-password").value;
-      const users = loadUsers();
-
-      if (mode === "register") {
-        const name = document.getElementById("input-name").value.trim();
-        const business = document.getElementById("input-business").value.trim();
-
-        if (!name) return showError("Please enter your full name.");
-        if (role === "owner" && !business) return showError("Please enter your business or venue name.");
-        if (users.some(u => u.email === email && u.role === role)) {
-          return showError(`A ${role} account with this email already exists.`);
+        function showError(text) {
+            message.textContent = text;
+            message.className = "message error";
         }
 
-        const newUser = { role, name, business: role === "owner" ? business : "", email, password };
-        users.push(newUser);
-        saveUsers(users);
-        localStorage.setItem(SESSION_KEY, JSON.stringify(newUser));
-        e.target.reset();
-        showToast(`${role === "owner" ? "Owner" : "Player"} account created for ${name}!`);
-      } else {
-        const match = users.find(u => u.email === email && u.password === password && u.role === role);
-        if (!match) {
-          return showError(`Invalid ${role} email or password. Try the demo credentials below.`);
+        function showSuccess(text) {
+            message.textContent = text;
+            message.className = "message success";
         }
 
-        localStorage.setItem(SESSION_KEY, JSON.stringify(match));
-        showToast(`Signed in as ${match.name} (${role}).`);
-      }
-    });
+        function clearMessage() {
+            message.textContent = "";
+            message.className = "message";
+        }
 
-    updateUI();
-  </script>
+        // Read backend response safely
+
+        async function readResponse(response) {
+            const text = await response.text();
+
+            if (!text) {
+                return {};
+            }
+
+            try {
+                return JSON.parse(text);
+            } catch {
+                return {
+                    message: text
+                };
+            }
+        }
+
+        // Update UI
+
+        function updateUI() {
+
+            const isOwner = role === "OWNER";
+            const isRegister = mode === "register";
+
+            document.getElementById("player-btn")
+                .classList.toggle("active", !isOwner);
+
+            document.getElementById("owner-btn")
+                .classList.toggle("active", isOwner);
+
+            document.getElementById("login-btn")
+                .classList.toggle("active", !isRegister);
+
+            document.getElementById("register-btn")
+                .classList.toggle("active", isRegister);
+
+            document.getElementById("name-group")
+                .classList.toggle("hidden", !isRegister);
+
+            // Username is visible during login for BOTH roles.
+            // During registration it is hidden only for owners.
+
+            document.getElementById("username-group")
+                .classList.toggle("hidden", isRegister && isOwner);
+
+            document.getElementById("business-group")
+                .classList.toggle("hidden", !isRegister || !isOwner);
+
+            document.getElementById("email-group")
+                .classList.toggle("hidden", !isRegister);
+
+            document.getElementById("phone-group")
+                .classList.toggle("hidden", !isRegister || isOwner);
+
+            document.getElementById("full-name").required = isRegister;
+
+            usernameInput.required = !isRegister || !isOwner;
+
+            document.getElementById("business-name").required =
+                isRegister && isOwner;
+
+            document.getElementById("email").required = isRegister;
+
+            document.getElementById("phone").required = false;
+
+            document.getElementById("form-heading").textContent =
+                isRegister
+                    ? (isOwner
+                        ? "Register as Facility Owner"
+                        : "Create a player account")
+                    : "Welcome back";
+
+            document.getElementById("form-subtitle").textContent =
+                isRegister
+                    ? (isOwner
+                        ? "Create your facility owner account."
+                        : "Register to reserve nearby courts.")
+                    : "Log in to continue to QuickCourt.";
+
+            submitBtn.textContent =
+                isRegister
+                    ? (isOwner
+                        ? "Create owner account"
+                        : "Create player account")
+                    : "Log in";
+
+            document.getElementById("email-label").textContent =
+                isOwner && isRegister
+                    ? "Business email"
+                    : "Email address";
+
+            document.getElementById("username-label").textContent =
+                isRegister
+                    ? "Username"
+                    : "Username";
+
+            usernameInput.placeholder =
+                isRegister
+                    ? "Choose a username"
+                    : "Enter your username";
+
+            document.getElementById("password").autocomplete =
+                isRegister ? "new-password" : "current-password";
+
+            document.getElementById("main-heading").innerHTML =
+                isOwner
+                    ? 'Manage <span class="highlight">Turfs</span><br>all in one place'
+                    : 'Book a <span class="highlight">Court</span><br>in seconds';
+
+            document.getElementById("main-description").textContent =
+                isOwner
+                    ? "Manage your sports facilities, bookings and court availability."
+                    : "Find sports facilities, reserve slots and manage your bookings.";
+
+            document.getElementById("info-box").innerHTML =
+                isOwner
+                    ? "<b>Owner access:</b> Manage your facilities and bookings."
+                    : "<b>Player access:</b> Reserve courts and manage upcoming bookings.";
+
+            document.getElementById("bottom-text").innerHTML =
+                isRegister
+                    ? 'Already have an account? <span id="bottom-login">Log in</span>'
+                    : 'New to QuickCourt? <span id="bottom-register">Register</span>';
+
+            // Prefill the generated owner username if it exists.
+            // The owner can still manually enter it on another browser.
+
+            if (!isRegister && isOwner) {
+                const savedUsername =
+                    localStorage.getItem("qc_owner_username");
+
+                if (savedUsername && !usernameInput.value) {
+                    usernameInput.value = savedUsername;
+                }
+            }
+
+            const bottomLogin = document.getElementById("bottom-login");
+            const bottomRegister = document.getElementById("bottom-register");
+
+            if (bottomLogin) {
+                bottomLogin.onclick = () => {
+                    mode = "login";
+                    updateUI();
+                };
+            }
+
+            if (bottomRegister) {
+                bottomRegister.onclick = () => {
+                    mode = "register";
+                    updateUI();
+                };
+            }
+
+            clearMessage();
+        }
+
+        // Form submission
+
+        authForm.addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            clearMessage();
+
+            submitBtn.disabled = true;
+
+            const originalButtonText = submitBtn.textContent;
+            submitBtn.textContent = "Please wait...";
+
+            try {
+
+                const password =
+                    document.getElementById("password").value;
+
+                if (mode === "register") {
+
+                    // REGISTRATION
+
+                    const fullName =
+                        document.getElementById("full-name").value.trim();
+
+                    const email =
+                        document.getElementById("email").value.trim();
+
+                    const phone =
+                        document.getElementById("phone").value.trim();
+
+                    const businessName =
+                        document.getElementById("business-name").value.trim();
+
+                    const playerUsername =
+                        usernameInput.value.trim();
+
+                    const requestBody = {
+
+                        username: role === "PLAYER"
+                            ? playerUsername
+                            : null,
+
+                        fullName: fullName,
+
+                        email: email,
+
+                        phone: role === "PLAYER"
+                            ? (phone || null)
+                            : null,
+
+                        password: password,
+
+                        role: role,
+
+                        businessName: role === "OWNER"
+                            ? businessName
+                            : null
+                    };
+
+                    const response = await fetch(
+                        `${API_BASE_URL}/api/register`,
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            credentials: "include",
+
+                            body: JSON.stringify(requestBody)
+                        }
+                    );
+
+                    const data = await readResponse(response);
+
+                    if (!response.ok) {
+                        showError(data.body || data.message || "Registration failed");
+                        return;
+                    }
+
+                    // Save generated owner username for convenience.
+                    // The owner can also enter it manually on another device.
+
+                    const registeredUsername =
+                        data.username || playerUsername;
+
+                    if (role === "OWNER" && registeredUsername) {
+                        localStorage.setItem(
+                            "qc_owner_username",
+                            registeredUsername
+                        );
+                    }
+
+                    showSuccess(
+                        "Registration successful! Your username is: " +
+                        registeredUsername
+                    );
+
+                    authForm.reset();
+
+                    // Put the registered username into the login field.
+
+                    usernameInput.value = registeredUsername;
+
+                    setTimeout(() => {
+                        mode = "login";
+                        updateUI();
+                    }, 1800);
+
+                } else {
+
+                    // LOGIN
+
+                    const username = usernameInput.value.trim();
+
+                    if (!username) {
+                        showError("Please enter your username.");
+                        return;
+                    }
+
+                    const formData = new URLSearchParams();
+
+                    formData.append("username", username);
+                    formData.append("password", password);
+
+                    const response = await fetch(
+                        `${API_BASE_URL}/login`,
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/x-www-form-urlencoded"
+                            },
+
+                            credentials: "include",
+
+                            body: formData
+                        }
+                    );
+
+                    const data = await readResponse(response);
+
+                    if (!response.ok) {
+                        showError(data.message || "Login failed");
+                        return;
+                    }
+
+                    // Save owner username for future convenience.
+
+                    if (role === "OWNER") {
+                        localStorage.setItem(
+                            "qc_owner_username",
+                            username
+                        );
+                    }
+
+                    showSuccess("Login successful!");
+
+                    console.log("Logged in as:", username);
+                    console.log("Selected role:", role);
+
+                    // Session cookie is managed by the browser.
+                    // No password or session ID is stored in localStorage.
+                }
+
+            } catch (error) {
+
+                console.error("Authentication error:", error);
+
+                showError(
+                    "Unable to connect to backend. Check that Spring Boot is running and CORS is configured."
+                );
+
+            } finally {
+
+                submitBtn.disabled = false;
+
+                submitBtn.textContent = originalButtonText;
+
+            }
+
+        });
+
+        // Initial UI
+
+        updateUI();
+
+    </script>
+
 </body>
 </html>
