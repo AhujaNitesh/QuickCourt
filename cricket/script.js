@@ -1,6 +1,6 @@
 /* ---------- Scroll-driven frames ---------- */
 const TOTAL = 79;
-const framePath = i => `frames/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
+const framePath = i => `../assets/cricketframes/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
 
 const canvas = document.getElementById("frames");
 const ctx = canvas.getContext("2d");

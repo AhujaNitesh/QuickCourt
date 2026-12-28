@@ -1,6 +1,6 @@
 /* ---------- Scroll-driven pickleball frames ---------- */
 const TOTAL = 96;
-const framePath = (i) => `assets/frames/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
+const framePath = (i) => `../assets/pickleballframes/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
 
 const canvas = document.getElementById("frames");
 const ctx = canvas.getContext("2d", { alpha: false });
