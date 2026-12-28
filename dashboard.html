@@ -681,6 +681,25 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
 }
 .toast.show { opacity: 1; transform: translateY(0); box-shadow: 0 0 0 2px #8b6cff, 0 0 34px #8b6cffaa; }
 
+.theme-btn {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(139, 108, 255, 0.38);
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-pill);
+}
+
 @media (max-width: 980px) { .sports-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) { .stats-grid, .two-col { grid-template-columns: 1fr; } }
 @media (max-width: 540px) { .sports-grid { grid-template-columns: 1fr; } .frame { padding: 16px; } }
@@ -691,14 +710,13 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
 </style>
 </head>
 <body>
+<button type="button" id="theme" class="theme-btn" aria-label="Switch theme">☾</button>
 <div class="frame">
   <div class="pill-nav-wrap">
     <nav class="pill-nav" aria-label="Player navigation">
       <div class="nav-avatar" title="QuickCourt Player">◆</div>
       <button class="nav-btn active" data-view="home">Home</button>
       <button class="nav-btn" data-view="bookings">My Bookings <span class="badge" id="nav-booking-count">0</span></button>
-      <button class="nav-btn" data-view="matches">Open Matches</button>
-      <button type="button" id="theme" class="nav-btn" style="width:40px;height:40px;padding:0;border-radius:50%;font-size:1.1rem;display:grid;place-items:center;" aria-label="Switch theme">☾</button>
       <div class="profile-wrap">
         <button class="profile-trigger" id="profile-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Player profile and settings" title="Profile & Settings">
           AN
@@ -743,7 +761,6 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
       <p>Pick your sport below to jump straight into live slot booking, or check your confirmed bookings and split-cost matches.</p>
       <div class="hero-actions">
         <button class="btn btn-dark" onclick="switchView('bookings')">My bookings</button>
-        <button class="btn btn-outline" onclick="switchView('matches')">Join open match</button>
       </div>
     </div>
 
@@ -822,7 +839,6 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
         <div class="stat-card"><div class="stat-label">Confirmed Bookings</div><div class="stat-value" id="st-confirmed">0</div></div>
         <div class="stat-card"><div class="stat-label">Upcoming Sessions</div><div class="stat-value" id="st-upcoming">0</div></div>
         <div class="stat-card"><div class="stat-label">Total Price Paid</div><div class="stat-value" id="st-spent">₹0</div></div>
-        <div class="stat-card"><div class="stat-label">Open Matches</div><div class="stat-value" id="st-matches">0</div></div>
       </div>
     </div>
   </section>
@@ -852,35 +868,6 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
             </tr>
           </thead>
           <tbody id="bookings-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- OPEN MATCHES VIEW -->
-  <section class="view" id="view-matches">
-    <div class="section-head">
-      <div>
-        <h2>Open Matches</h2>
-        <p>Join nearby games with live player slots and split-cost pricing.</p>
-      </div>
-      <button class="btn btn-dark" onclick="switchView('home')">Browse sports</button>
-    </div>
-
-    <div class="inner-canvas">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Sport</th>
-              <th>Venue &amp; Location</th>
-              <th>Time</th>
-              <th>Players</th>
-              <th>Split Share</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="matches-tbody"></tbody>
         </table>
       </div>
     </div>
@@ -971,13 +958,6 @@ const DEFAULT_BOOKINGS = [
   }
 ];
 
-const OPEN_MATCHES = [
-  { id: "M1", sport: "Football", venue: "Urban Sports Arena", location: "Kalyan West", time: "Tonight · 8:00 PM", joined: 8, total: 10, share: 150 },
-  { id: "M2", sport: "Cricket", venue: "Skyline Box Cricket", location: "Ulhasnagar", time: "Tomorrow · 7:00 PM", joined: 9, total: 12, share: 175 },
-  { id: "M3", sport: "Pickleball", venue: "Rally & Dink Club", location: "Kalyan East", time: "Thu · 6:30 PM", joined: 3, total: 4, share: 120 },
-  { id: "M4", sport: "Basketball", venue: "HoopZone Arena", location: "Ambernath", time: "Fri · 7:30 PM", joined: 7, total: 10, share: 140 }
-];
-
 const $ = id => document.getElementById(id);
 const rupees = n => `₹${Number(n).toLocaleString("en-IN")}`;
 
@@ -1058,7 +1038,6 @@ function renderStats() {
   $("st-confirmed").textContent = active.length;
   $("st-upcoming").textContent = upcoming;
   $("st-spent").textContent = rupees(spent);
-  $("st-matches").textContent = OPEN_MATCHES.length;
   $("nav-booking-count").textContent = active.length;
   $("menu-bookings-badge").textContent = active.length;
 }
@@ -1091,39 +1070,6 @@ function cancelBooking(id) {
   renderAll();
 }
 
-function renderMatches() {
-  $("matches-tbody").innerHTML = OPEN_MATCHES.map(m => {
-    const isJoined = joinedMatchIds.has(m.id);
-    const count = m.joined + (isJoined ? 1 : 0);
-    return `
-      <tr>
-        <td><strong>${m.sport}</strong></td>
-        <td><strong>${m.venue}</strong><br><span style="color:var(--muted); font-size:.82rem;">${m.location}</span></td>
-        <td>${m.time}</td>
-        <td><span class="pill-tag tag-upcoming">${count}/${m.total} joined</span></td>
-        <td><strong>${rupees(m.share)}</strong></td>
-        <td>
-          <button class="btn ${isJoined ? "btn-outline" : "btn-green"}" style="padding:6px 14px; font-size:.8rem;" onclick="toggleJoinMatch('${m.id}')">
-            ${isJoined ? "Joined" : "Join"}
-          </button>
-        </td>
-      </tr>`;
-  }).join("");
-}
-
-function toggleJoinMatch(id) {
-  const match = OPEN_MATCHES.find(m => m.id === id);
-  if (!match) return;
-  if (joinedMatchIds.has(id)) {
-    joinedMatchIds.delete(id);
-    showToast(`Left ${match.sport} match at ${match.venue}.`);
-  } else {
-    joinedMatchIds.add(id);
-    showToast(`Joined ${match.sport} match (${rupees(match.share)} split).`);
-  }
-  renderMatches();
-}
-
 function renderSettings() {
   const initials = (profile.name || "AN").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
   profileBtn.textContent = initials || "AN";
@@ -1153,7 +1099,6 @@ function renderAll() {
   renderSettings();
   renderStats();
   renderBookings();
-  renderMatches();
 }
 
 applyTheme(getTheme());

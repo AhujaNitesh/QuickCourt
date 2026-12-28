@@ -1,91 +1,73 @@
-/* ---------- Theme toggle (synced with qc-theme across QuickCourt) ---------- */
-(() => {
-  const root = document.documentElement;
-  const tb = document.getElementById("theme");
-  let isLight = false;
-
-  function applyTheme(light) {
-    isLight = light;
-    root.dataset.theme = light ? "light" : "dark";
-    if (tb) {
-      tb.textContent = light ? "☾" : "☀";
-      const label = light ? "Switch to dark theme" : "Switch to light theme";
-      tb.setAttribute("aria-label", label);
-      tb.title = label;
-    }
-  }
-
-  let saved = null;
-  try {
-    saved = localStorage.getItem("qc-theme");
-  } catch {}
-  applyTheme(saved === "light");
-
-  if (tb) {
-    tb.addEventListener("click", () => {
-      applyTheme(!isLight);
-      try {
-        localStorage.setItem("qc-theme", isLight ? "light" : "dark");
-      } catch {}
-    });
-  }
-
-  // Subtle click ripple on buttons (no confetti/sparks)
-  document.addEventListener(
-    "click",
-    (e) => {
-      const btn = e.target.closest(".btn, .theme-btn");
-      if (!btn || btn.disabled) return;
-      const r = btn.getBoundingClientRect();
-      const x = e.clientX || r.left + r.width / 2;
-      const y = e.clientY || r.top + r.height / 2;
-      const wave = document.createElement("span");
-      wave.className = "ripple";
-      wave.style.left = `${x - r.left}px`;
-      wave.style.top = `${y - r.top}px`;
-      btn.appendChild(wave);
-      setTimeout(() => wave.remove(), 680);
-    },
-    true
-  );
-})();
-
-/* ---------- Scroll-driven football frames ---------- */
-const TOTAL = 186;
-const framePath = (i) => `../assets/footballframes/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
+/* ---------- Scroll-driven football frames (Dark & Light Theme) ---------- */
+const DARK_TOTAL = 186;
+const LIGHT_TOTAL = 148;
+const darkFramePath = (i) => `../assets/footballframes/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
+const lightFramePath = (i) => `../assets/lightthemes/footballframes/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
 
 const canvas = document.getElementById("frames");
 const ctx = canvas.getContext("2d", { alpha: false });
 const venuesSection = document.getElementById("venues");
 const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+let isLightTheme = false;
 let current = 0;
 let target = 0;
 let drawn = null;
-let done = 0;
+let darkDone = 0;
+let lightDone = 0;
 
-const images = Array.from({ length: TOTAL }, (_, i) => {
-  const img = new Image();
-  img.onload = img.onerror = () => {
-    done++;
-    document.getElementById("percent").textContent = Math.round((done / TOTAL) * 100);
-    if (done === TOTAL) document.getElementById("loader").hidden = true;
-    drawn = null;
-  };
-  img.src = framePath(i);
-  return img;
+function createFrameSet(total, pathFn, onProgress) {
+  return Array.from({ length: total }, (_, i) => {
+    const img = new Image();
+    img.onload = img.onerror = () => {
+      onProgress();
+      drawn = null;
+    };
+    img.src = pathFn(i);
+    return img;
+  });
+}
+
+function updateLoader() {
+  const total = isLightTheme ? LIGHT_TOTAL : DARK_TOTAL;
+  const done = isLightTheme ? lightDone : darkDone;
+  const pct = Math.min(100, Math.round((done / total) * 100));
+  document.getElementById("percent").textContent = pct;
+  document.getElementById("loader").hidden = done >= total;
+}
+
+const darkImages = createFrameSet(DARK_TOTAL, darkFramePath, () => {
+  darkDone++;
+  if (!isLightTheme) updateLoader();
 });
 
+const lightImages = createFrameSet(LIGHT_TOTAL, lightFramePath, () => {
+  lightDone++;
+  if (isLightTheme) updateLoader();
+});
+
+function getActiveFrames() {
+  return isLightTheme ? lightImages : darkImages;
+}
+
+function getActiveTotal() {
+  return isLightTheme ? LIGHT_TOTAL : DARK_TOTAL;
+}
+
 function nearest(i) {
-  for (let d = 0; d < TOTAL; d++) {
-    for (const img of [images[i - d], images[i + d]]) {
+  const imgs = getActiveFrames();
+  const total = imgs.length;
+  for (let d = 0; d < total; d++) {
+    for (const img of [imgs[i - d], imgs[i + d]]) {
       if (img && img.complete && img.naturalWidth) return img;
     }
   }
 }
 
 function draw() {
-  const img = nearest(Math.round(current));
+  const total = getActiveTotal();
+  const idx = Math.min(total - 1, Math.max(0, Math.round(current)));
+  const img = nearest(idx);
   if (!img || img === drawn) return;
 
   const w = canvas.width;
@@ -110,7 +92,7 @@ function resize() {
 function onScroll() {
   const end = venuesSection.offsetTop;
   const progress = end > 0 ? Math.min(1, Math.max(0, scrollY / end)) : 0;
-  target = progress * (TOTAL - 1);
+  target = progress * (getActiveTotal() - 1);
   document.getElementById("bar").style.transform = `scaleX(${progress})`;
 }
 
@@ -119,6 +101,62 @@ function tick() {
   draw();
   requestAnimationFrame(tick);
 }
+
+/* ---------- Theme toggle (synced with qc-theme & video frames) ---------- */
+(() => {
+  const root = document.documentElement;
+  const tb = document.getElementById("theme");
+
+  function applyTheme(light) {
+    const prevTotal = getActiveTotal();
+    const progress = prevTotal > 1 ? current / (prevTotal - 1) : 0;
+
+    isLightTheme = light;
+    root.dataset.theme = light ? "light" : "dark";
+    if (tb) {
+      tb.textContent = light ? "☾" : "☀";
+      const label = light ? "Switch to dark theme" : "Switch to light theme";
+      tb.setAttribute("aria-label", label);
+      tb.title = label;
+    }
+
+    const nextTotal = getActiveTotal();
+    current = progress * (nextTotal - 1);
+    onScroll();
+    drawn = null;
+    updateLoader();
+    draw();
+  }
+
+  let saved = null;
+  try { saved = localStorage.getItem("qc-theme"); } catch {}
+  applyTheme(saved === "light");
+
+  if (tb) {
+    tb.addEventListener("click", () => {
+      applyTheme(!isLightTheme);
+      try { localStorage.setItem("qc-theme", isLightTheme ? "light" : "dark"); } catch {}
+    });
+  }
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target.closest(".btn, .theme-btn");
+      if (!btn || btn.disabled) return;
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX || r.left + r.width / 2;
+      const y = e.clientY || r.top + r.height / 2;
+      const wave = document.createElement("span");
+      wave.className = "ripple";
+      wave.style.left = `${x - r.left}px`;
+      wave.style.top = `${y - r.top}px`;
+      btn.appendChild(wave);
+      setTimeout(() => wave.remove(), 680);
+    },
+    true
+  );
+})();
 
 /* ---------- Animated story headlines ---------- */
 function initStoryAnimations() {
