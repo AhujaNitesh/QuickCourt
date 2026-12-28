@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUICKCOURT — Football</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section class="scroll-track" id="scrollTrack" aria-label="Scroll-driven cinematic football intro">
+    <div class="stage" id="stage">
+      <div class="camera-rig" id="cameraRig">
+        <canvas id="introCanvas" width="1920" height="1080"></canvas>
+        <div class="vignette" aria-hidden="true"></div>
+      </div>
+
+      <div class="scene-captions" aria-hidden="true">
+        <div class="caption caption--left" data-start="0" data-end="36" data-anim="char-bounce">
+          <p class="caption-text">Floodlights on. Pitch is yours.</p>
+        </div>
+
+        <div class="caption caption--right" data-start="40" data-end="74" data-anim="top-right">
+          <p class="caption-text">Clean strike. Pure power.</p>
+        </div>
+
+        <div class="caption caption--left" data-start="78" data-end="122" data-anim="slide-left">
+          <p class="caption-text">Every angle. Full pace.</p>
+        </div>
+
+        <div class="caption caption--bottom" data-start="128" data-end="185" data-anim="char-bounce">
+          <p class="caption-text">Back of the net.</p>
+        </div>
+      </div>
+
+      <div class="scroll-cue" id="scrollCue" aria-hidden="true">
+        <span>Scroll to kick off</span>
+      </div>
+    </div>
+
+    <div class="loader" id="loader" role="status" aria-label="Loading animation">
+      <div class="loader-track">
+        <div class="loader-bar" id="loaderBar"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="page-content">
+    <section class="editorial-hero reveal">
+      <h1>Built for the beautiful game.</h1>
+      <p>
+        Late-night five-a-side under floodlights or full-pitch fixtures—every
+        touch, pass, and strike starts on the right turf.
+      </p>
+    </section>
+
+    <section class="feature-grid">
+      <article class="feature-card reveal">
+        <h2>Pro-Grade Turf</h2>
+        <p>
+          True ball roll, consistent bounce, and reliable grip in all weather
+          so you play at full speed.
+        </p>
+      </article>
+
+      <article class="feature-card reveal">
+        <h2>Night Floodlights</h2>
+        <p>
+          Crisp stadium lighting tuned to cut glare and keep every run and
+          through-ball sharp.
+        </p>
+      </article>
+
+      <article class="feature-card reveal">
+        <h2>Instant Pitch Booking</h2>
+        <p>
+          Lock in your slot, rally your squad, and step straight onto the grass.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
