@@ -5,42 +5,85 @@
 <meta name="claude:search" content="A dark 3D landing page for a sports court booking site. Visitors rotate a floodlit model of a football turf, badminton court and table tennis table, with day and night themes with moving players.">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#040916;--ink:#eaf3ff;--dim:#93a6c4;--line:#22314f;--hot:#ffd23f;--panel:rgba(9,17,36,.82);box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+:root{color-scheme:dark;--bg:#040916;--ink:#eaf3ff;--dim:#93a6c4;--line:#22314f;--accent:#6c8cff;--accent-2:#38bdf8;--mint:#34d399;--violet:#a78bfa;--panel:rgba(9,17,36,.82);--aura:#8b6cff,#4cc9f0,#5ee6a8,#6c8cff,#ff6fb5,#8b6cff;--spring:cubic-bezier(.34,1.56,.64,1);box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.6 Manrope,system-ui,sans-serif}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 Manrope,system-ui,sans-serif;position:relative;overflow-x:hidden}
 h1,h2,h3,.logo{font-family:'Big Shoulders Display',Impact,sans-serif;line-height:.95}
-.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden}
+
+/* ===== AURA BACKDROP & CURSOR GLOW ===== */
+body::before,body::after{content:"";position:fixed;pointer-events:none;z-index:0;border-radius:50%}
+body::before{inset:-20%;background:radial-gradient(circle at 22% 28%,rgba(139,108,255,.22),transparent 36%),radial-gradient(circle at 78% 32%,rgba(76,201,240,.18),transparent 38%),radial-gradient(circle at 55% 78%,rgba(52,211,153,.14),transparent 38%);animation:drift 14s ease-in-out infinite alternate}
+body::after{width:420px;height:420px;left:-210px;top:-210px;background:radial-gradient(circle,rgba(139,108,255,.24),transparent 65%);translate:var(--cx,-999px) var(--cy,-999px)}
+:root[data-theme=light] body::before{background:radial-gradient(circle at 22% 28%,rgba(139,108,255,.32),transparent 38%),radial-gradient(circle at 78% 32%,rgba(76,201,240,.34),transparent 40%),radial-gradient(circle at 55% 78%,rgba(94,230,168,.26),transparent 40%)}
+:root[data-theme=light] body::after{background:radial-gradient(circle,rgba(108,140,255,.22),transparent 65%)}
+@keyframes drift{to{transform:translate(6%,-5%) rotate(12deg) scale(1.1)}}
+@keyframes spin{to{--a:360deg}}
+@keyframes flow{to{background-position:300% 0}}
+@keyframes rise{from{opacity:0;translate:0 22px;scale:.96;filter:blur(6px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(139,108,255,.65)}100%{box-shadow:0 0 0 10px rgba(139,108,255,0)}}
+@keyframes ripple{to{scale:22;opacity:0}}
+
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;z-index:1}
 canvas{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
 .top{position:absolute;left:5vw;right:5vw;top:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}
 .top-actions{display:flex;align-items:center;gap:12px;pointer-events:auto}
 .logo{font-size:28px}
-.copy{position:absolute;left:5vw;top:92px;max-width:420px;pointer-events:none}
+.copy{position:absolute;left:5vw;top:92px;max-width:420px;pointer-events:none;z-index:1}
 h1{font-size:clamp(46px,7vw,100px);margin-bottom:12px;text-shadow:0 0 30px #3b82ff66}
 .copy p{color:var(--dim);max-width:34ch}
-button,.btn-link{font:600 14px Manrope,system-ui;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-button:hover,.btn-link:hover{border-color:var(--dim)}
-button:focus-visible,.btn-link:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
-button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#111a2e}
-.btn-accent{background:var(--hot);border-color:var(--hot);color:#111a2e;font-weight:800;padding:10px 18px}
-.btn-accent:hover{border-color:#ffe070;filter:brightness(1.06)}
-.dock{position:absolute;left:5vw;bottom:24px;display:flex;flex-wrap:wrap;gap:8px}
-section{padding:70px 5vw;border-top:1px solid var(--line)}
-.roles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:36px}
-section h2{font-size:36px;margin-bottom:8px}
+
+/* ===== AURA BUTTONS (DARK & LIGHT COMPATIBLE, NO YELLOW) ===== */
+button,.btn-link{position:relative;overflow:hidden;isolation:isolate;font:600 14px Manrope,system-ui;color:var(--ink);background:linear-gradient(135deg,rgba(108,140,255,.16),rgba(56,189,248,.1)),var(--panel);border:1px solid rgba(139,108,255,.38);border-radius:8px;padding:10px 14px;cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .22s var(--spring),box-shadow .28s ease,border-color .22s ease,background .25s ease,color .22s ease}
+button::after,.btn-link::after{content:"";position:absolute;top:0;bottom:0;left:-80%;width:50%;background:linear-gradient(100deg,transparent,rgba(185,167,255,.5),transparent);transform:skewX(-20deg);pointer-events:none}
+button:hover::after,.btn-link:hover::after{left:130%;transition:left .6s ease}
+button:hover,.btn-link:hover{border-color:rgba(139,108,255,.85);box-shadow:0 0 0 2px rgba(139,108,255,.35),0 0 22px rgba(108,140,255,.45),0 0 38px rgba(76,201,240,.22)}
+button:active,.btn-link:active{transform:scale(.94)}
+button:focus-visible,.btn-link:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+
+button[aria-pressed=true]{background:linear-gradient(110deg,#3730a3,#4f46e5,#0284c7,#3730a3);background-size:300% 100%;animation:flow 5s linear infinite;border-color:rgba(125,211,252,.85);color:#ffffff;box-shadow:0 0 18px rgba(79,70,229,.55)}
+
+.btn-accent{background:linear-gradient(110deg,#4338ca,#2563eb,#0891b2,#4338ca);background-size:300% 100%;animation:flow 5s linear infinite;border-color:rgba(125,211,252,.75);color:#ffffff;font-weight:800;padding:10px 18px;box-shadow:0 0 20px rgba(59,130,246,.35)}
+.btn-accent:hover{border-color:#bae6fd;box-shadow:0 0 0 2px rgba(76,201,240,.45),0 0 26px rgba(139,108,255,.65)}
+
+.dock{position:absolute;left:5vw;bottom:24px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}
+
+/* ===== SECTIONS & AURA CARDS ===== */
+section{position:relative;z-index:1;padding:70px 5vw;border-top:1px solid var(--line)}
+.roles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+section h2{font-size:36px;margin-bottom:8px;transition:text-shadow .25s ease}
 section h3{font-size:24px;margin-bottom:8px;letter-spacing:.01em}
 section p{color:var(--dim)}
 .sec-head{max-width:720px;margin-bottom:36px}
-.sec-head .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--hot);margin-bottom:10px}
+.sec-head .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd;background:rgba(99,102,241,.16);border:1px solid rgba(129,140,248,.35);padding:4px 10px;border-radius:999px;margin-bottom:12px;animation:pulse 2.4s infinite}
 .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px}
+
+.card,.role-box{position:relative;background:var(--panel);background-image:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),rgba(139,108,255,.18),transparent 70%);border:1px solid var(--line);border-radius:14px;padding:24px;transition:transform .25s ease,box-shadow .3s ease,border-color .25s ease;transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ly,0px))}
+.card::before,.role-box::before{content:"";position:absolute;inset:-1px;padding:2px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--a),var(--aura));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.22;transition:opacity .3s ease;animation:spin 5s linear infinite}
+.card:hover::before,.role-box:hover::before{opacity:.95}
+.card:hover,.role-box:hover{--ly:-5px;border-color:rgba(139,108,255,.55);box-shadow:0 14px 34px rgba(108,140,255,.28),0 0 0 4px rgba(76,201,240,.1)}
 .card p{font-size:14px}
+
 .contact-band{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
 .contact-band p{max-width:48ch}
+
+.ripple{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:rgba(167,139,250,.65);pointer-events:none;animation:ripple .65s ease-out forwards}
+.spark{position:fixed;width:6px;height:6px;margin:-3px;border-radius:50%;pointer-events:none;z-index:99}
+
 @media(max-width:760px){.hero{height:auto;min-height:0;overflow:visible;padding-bottom:20px}canvas{position:relative;display:block}.copy{position:static;padding:80px 5vw 0}.dock{position:static;margin:12px 5vw 0;width:auto}}
-:root[data-theme=light]{color-scheme:light;--bg:#eef5ff;--ink:#0f1d38;--dim:#41557a;--line:#b9c9e4;--panel:rgba(255,255,255,.86)}
+
+/* ===== LIGHT THEME OVERRIDES (NO YELLOW) ===== */
+:root[data-theme=light]{color-scheme:light;--bg:#eef5ff;--ink:#0f1d38;--dim:#41557a;--line:#b9c9e4;--panel:rgba(255,255,255,.88)}
 :root[data-theme=light] h1{text-shadow:0 0 24px #fff}
-:root[data-theme=light] .sec-head .tag{color:#9a6b00}
+:root[data-theme=light] .sec-head .tag{color:#3730a3;background:rgba(79,70,229,.12);border-color:rgba(79,70,229,.3)}
+:root[data-theme=light] button,:root[data-theme=light] .btn-link{background:linear-gradient(135deg,rgba(79,70,229,.09),rgba(2,132,199,.08)),var(--panel);border-color:rgba(79,70,229,.32);color:#0f1d38}
+:root[data-theme=light] button:hover,:root[data-theme=light] .btn-link:hover{border-color:#4f46e5;box-shadow:0 0 0 2px rgba(79,70,229,.22),0 0 20px rgba(2,132,199,.25)}
+:root[data-theme=light] button[aria-pressed=true]{background:linear-gradient(110deg,#312e81,#4338ca,#0369a1,#312e81);background-size:300% 100%;color:#ffffff;border-color:#3730a3}
+:root[data-theme=light] .btn-accent{background:linear-gradient(110deg,#3730a3,#1d4ed8,#0284c7,#3730a3);background-size:300% 100%;color:#ffffff;border-color:#312e81}
+:root[data-theme=light] .card,:root[data-theme=light] .role-box{background-image:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),rgba(79,70,229,.12),transparent 70%)}
+
 #theme{font-size:22px;line-height:1;width:46px;height:46px;border-radius:50%;padding:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}.ripple,.spark{display:none}}
 </style></head><body>
 <div class="hero" id="hero">
 <canvas id="c" aria-label="Interactive 3D model of three sports courts"></canvas>
@@ -64,9 +107,9 @@ section p{color:var(--dim)}
     <p>Sports enthusiasts struggle to find available local courts (badminton, turf, table tennis), book slots without double-booking chaos, and gather players for a game. QuickCourt connects Players, Facility Owners, and Admins end-to-end.</p>
   </div>
   <div class="roles-grid">
-    <div><h2>User (Player)</h2><p>Filter venues by sport, price and location, pick a free slot with live availability, and cancel future bookings when plans change.</p></div>
-    <div><h2>Facility Owner</h2><p>List your venue, set court prices and operating hours, block time for maintenance, and track every incoming booking.</p></div>
-    <div><h2>Admin</h2><p>Review and approve or reject every newly submitted facility before it goes live to players.</p></div>
+    <div class="role-box"><h2>User (Player)</h2><p>Filter venues by sport, price and location, pick a free slot with live availability, and cancel future bookings when plans change.</p></div>
+    <div class="role-box"><h2>Facility Owner</h2><p>List your venue, set court prices and operating hours, block time for maintenance, and track every incoming booking.</p></div>
+    <div class="role-box"><h2>Admin</h2><p>Review and approve or reject every newly submitted facility before it goes live to players.</p></div>
   </div>
 </section>
 
@@ -139,7 +182,7 @@ const m=pick(leaf);for(let j=0;j<3;j++)add(new T.ConeGeometry((1.9-j*.4)*h,2.4*h
 [[105,[0x14254a,0x6f9a8c]],[140,[0x1a2d5c,0x9bbcd0]]].forEach(([r,c])=>{const m=tint(M(0,{flatShading:true}),...c);for(let i=0;i<44;i++){const a=i/44*6.28+rnd(-.05,.05),h=rnd(8,r/8);add(new T.ConeGeometry(rnd(14,24),h,7),m,Math.cos(a)*r,h/2-1,Math.sin(a)*r,S,false)}});
 const cloudM=tint(M(0,{flatShading:true,transparent:true,opacity:.9,fog:false}),0x1b2a52,0xffffff),clouds=[];
 for(let i=0;i<12;i++){const g=new T.Group();g.position.set(rnd(-160,160),rnd(14,34),rnd(-180,-120));for(let j=0;j<5;j++)ball(rnd(2.5,5),cloudM,j*4-8,rnd(-1,1),rnd(-2,2),g).scale.y=.55;S.add(g);clouds.push(g)}
-const crowd=[0xffd23f,0x22d3ee,0xff4f7b,0xe8eefc,0x7c5cff].map(c=>M(c));
+const crowd=[0x6c8cff,0x22d3ee,0xff4f7b,0xe8eefc,0x7c5cff].map(c=>M(c));
 for(let r=0;r<4;r++){const y=.5+r*.6;box(22,y,1.2,steel,-16,y/2,-17.5-r*1.2);for(let x=-26;x<-6;x+=1.1)if(Math.random()<.7){cyl(.25,.3,.7,pick(crowd),x,y+.35,-17.5-r*1.2,S,false);ball(.22,M(0xc98d66),x,y+.92,-17.5-r*1.2)}}
 const glow=tint(new T.MeshBasicMaterial(),0xffc56b,0x8fc4e8);
 box(14,4.5,7,tint(M(0),0x24345c,0xf3eee4),12,2.2,-21);box(15.5,.5,8.5,tint(M(0),0x141d33,0xc4553d),12,4.7,-21);for(let x=7;x<=17;x+=3.3)box(2,1.9,.1,glow,x,2,-17.45,S,false);
@@ -188,7 +231,7 @@ const t=V(x+(turn?1:-1)*rnd(w*.14,w*.44),y,z+rnd(-d*.4,d*.4)),who=side[turn].red
 send(o,t,speed*rnd(.8,1.25),arc*rnd(.7,1.4),who);who.to.set(t.x+(turn?.6:-.6),0,t.z);
 side.flat().forEach(p=>{p.look=o.mesh.position;if(p!==who)p.to.set(p.home.x,0,(p.home.z+t.z)/2+rnd(-.5,.5))})})}
 // Passing sports
-function passing(x,z,w,d,n,speed,arc,goalY,y,mesh){const team=Array.from({length:n},(_,i)=>player(x+(i%2?1:-1)*rnd(2,w*.4),z+rnd(-d*.4,d*.4),i%2?0x22d3ee:0xffd23f,{max:5}));
+function passing(x,z,w,d,n,speed,arc,goalY,y,mesh){const team=Array.from({length:n},(_,i)=>player(x+(i%2?1:-1)*rnd(2,w*.4),z+rnd(-d*.4,d*.4),i%2?0x22d3ee:0x38bdf8,{max:5}));
 let timer=0;const o=flyer(mesh,()=>{if(o.who)o.who.swing=.7;const shot=Math.random()<.18,who=shot?null:pick(team.filter(p=>p!==o.who));
 const t=shot?V(x+rnd(-1,1),goalY,z+pick([-1,1])*d/2):V(who.g.position.x+rnd(-1.5,1.5),y,who.g.position.z+rnd(-1.5,1.5));
 send(o,t,speed*rnd(.75,1.2),shot?arc*1.6:arc*rnd(.2,1),who);if(who)who.to.set(t.x,0,t.z);o.u-=rnd(0,.4)/o.dur});
@@ -205,7 +248,7 @@ const football=passing(-16,0,21,27,8,13,2,1,.45,fb);
 court(2,10,-8,18,12,'#14806a',14,8);net(10,1.5,-8,8,1.1);rally(10,-8,14,8,1,2.2,11,2.8,.17,0xffffff,{racket:1});
 // Table tennis
 court(3,10,8,16,12,'#8a2c44',12,9);box(6.4,.18,3.6,M(0x1256c4,{roughness:.3}),10,1.35,8);lines(10,8,0,0);box(6.2,.04,.05,white,10,1.46,8);net(10,1.7,8,4,.45);
-for(const i of[-2.6,2.6])for(const j of[-1.3,1.3])box(.14,1.3,.14,steel,10+i,.65,8+j);rally(10,8,10.4,3.6,1,1.95,10,.7,.12,0xffa31a,{racket:1,max:3});
+for(const i of[-2.6,2.6])for(const j of[-1.3,1.3])box(.14,1.3,.14,steel,10+i,.65,8+j);rally(10,8,10.4,3.6,1,1.95,10,.7,.12,0x38bdf8,{racket:1,max:3});
 
 // Floodlights
 const lamps=[],beams=[];
@@ -252,4 +295,67 @@ const s=1-Math.exp(-3.5*dt);a+=(th+(!touched&&!still&&!view?Math.sin(t*.12)*.3:0
 const rr=d*Math.max(1,1.35/cam.aspect);cam.position.set(look.x+rr*Math.sin(e)*Math.sin(a),look.y+rr*Math.cos(e),look.z+rr*Math.sin(e)*Math.cos(a));cam.lookAt(look);
 S.fog.near=rr+35;S.fog.far=rr+210;R.render(S,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+
+/* ===== AURA INTERACTIONS (SPOTLIGHT, TILT, MAGNETIC BUTTONS, RIPPLE & SPARKS) ===== */
+(() => {
+  if (still) return;
+  const CARDS = ".card, .role-box";
+  const BTNS = "button, .btn-link";
+
+  document.addEventListener("pointermove", e => {
+    document.body.style.setProperty("--cx", e.clientX + "px");
+    document.body.style.setProperty("--cy", e.clientY + "px");
+    if (e.pointerType !== "mouse") return;
+
+    const card = e.target.closest(CARDS);
+    if (card) {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      card.style.setProperty("--mx", x + "px");
+      card.style.setProperty("--my", y + "px");
+      card.style.setProperty("--rx", (0.5 - y / r.height) * 5 + "deg");
+      card.style.setProperty("--ry", (x / r.width - 0.5) * 5 + "deg");
+    }
+
+    const btn = e.target.closest(BTNS);
+    if (btn && !btn.closest(".dock")) {
+      const r = btn.getBoundingClientRect();
+      btn.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.1}px ${(e.clientY - r.top - r.height / 2) * 0.16}px`;
+    }
+  });
+
+  document.addEventListener("pointerout", e => {
+    const el = e.target.closest(`${CARDS}, ${BTNS}`);
+    if (!el || el.contains(e.relatedTarget)) return;
+    el.style.translate = "";
+    el.style.removeProperty("--rx");
+    el.style.removeProperty("--ry");
+  });
+
+  document.addEventListener("click", e => {
+    const btn = e.target.closest(BTNS);
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+
+    const wave = document.createElement("span");
+    wave.className = "ripple";
+    wave.style.left = (x - r.left) + "px";
+    wave.style.top = (y - r.top) + "px";
+    btn.appendChild(wave);
+    setTimeout(() => wave.remove(), 700);
+
+    const colors = ["#8b6cff", "#4cc9f0", "#5ee6a8", "#6c8cff", "#ff6fb5"];
+    for (let i = 0; i < 12; i++) {
+      const s = document.createElement("i"), ang = (i / 12) * Math.PI * 2;
+      s.className = "spark";
+      s.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % 5]};box-shadow:0 0 8px ${colors[i % 5]}`;
+      document.body.appendChild(s);
+      s.animate(
+        [{ transform: "none", opacity: 1 }, { transform: `translate(${Math.cos(ang) * 44}px, ${Math.sin(ang) * 44}px) scale(0)`, opacity: 0 }],
+        { duration: 600, easing: "ease-out" }
+      ).onfinish = () => s.remove();
+    }
+  }, true);
+})();
 </script></body></html>
