@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QUICKCOURT | Book a basketball court</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <a href="#top" class="brand">QUICKCOURT</a>
+    <a href="#venues" class="btn">Find a court</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="stage">
+      <canvas id="frames" role="img" aria-label="Basketball player dribbling and throwing down a slam dunk under arena lights"></canvas>
+      <div class="shade"></div>
+      <div class="loader" id="loader">Loading <span id="percent">0</span>%</div>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+
+    <div class="story">
+      <section class="story-block story-block--left" data-anim="char-bounce">
+        <h1>Hardwood ready. Own the paint.</h1>
+        <p>Find an open basketball court and book your slot. Scroll to drive to the rim.</p>
+      </section>
+
+      <section class="story-block story-block--right" data-anim="top-right">
+        <h2>Explosive first step.</h2>
+        <p>Full-court hardwood arenas, 3x3 half-courts and rooftop hoops, morning to midnight.</p>
+      </section>
+
+      <section class="story-block story-block--left" data-anim="slide-left">
+        <h2>Above the rim.</h2>
+        <p>See what’s open today and lock in your run with your squad in two taps.</p>
+      </section>
+
+      <section class="story-block story-block--center" data-anim="char-bounce">
+        <h2>Flush the dunk.</h2>
+        <p>Step onto pro-grade hardwood and play under the arena lights.</p>
+      </section>
+    </div>
+  </header>
+
+  <main id="venues">
+    <h2>Available courts</h2>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search by court name or area" aria-label="Search courts" />
+      <select id="type" aria-label="Court format">
+        <option value="">All formats</option>
+        <option>Full court</option>
+        <option>Half court 3x3</option>
+        <option>Indoor hardwood</option>
+      </select>
+      <select id="slot" aria-label="Time slot">
+        <option value="">Any time</option>
+      </select>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <ul id="list"></ul>
+  </main>
+
+  <dialog id="dialog">
+    <form method="dialog">
+      <h3 id="dName"></h3>
+      <p id="dInfo"></p>
+      <label>Time slot <select id="dSlot"></select></label>
+      <div class="actions">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="ok" class="btn">Book slot</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
