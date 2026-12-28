@@ -9,6 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1a1d21;--muted:#5f6672;--line:rgba(26,29,33,.1);--white:#fff;--lavender:#b9a7ff;--lavender-soft:#eee9ff;--green:#0f6b3e;--green-soft:#e6f4ec;--danger:#b42318;--danger-soft:#fef3f2;--amber:#b54708;--amber-soft:#fffaeb;--shadow-pill:0 8px 24px rgba(20,24,38,.08)}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#eaf3ff;--muted:#93a6c4;--line:rgba(147,166,196,.22);--white:rgba(9,17,36,.92);--lavender:#8b6cff;--lavender-soft:rgba(139,108,255,.18);--green:#34d399;--green-soft:rgba(16,185,129,.16);--danger:#f87171;--danger-soft:rgba(239,68,68,.16);--amber:#fbbf24;--amber-soft:rgba(245,158,11,.16)}
+:root[data-theme="dark"] body{background:#040916;color:#eaf3ff}
+:root[data-theme="dark"] .inner-canvas,:root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .venue-card,:root[data-theme="dark"] .request-card,:root[data-theme="dark"] .pill-nav{background:rgba(9,17,36,.92);color:#eaf3ff}
+:root[data-theme="dark"] .specs-row,:root[data-theme="dark"] textarea{background:rgba(15,27,54,.9);color:#eaf3ff}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;min-height:100vh}
 body{font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:radial-gradient(circle at 14% 16%,rgba(255,224,196,.78),transparent 48%),radial-gradient(circle at 86% 24%,rgba(196,226,255,.82),transparent 52%),radial-gradient(circle at 50% 60%,rgba(235,225,255,.55),transparent 55%),#fbfbfd;background-attachment:fixed}
@@ -75,6 +79,7 @@ textarea:focus{border-color:var(--ink)}
 <button class="nav-btn" data-view="dashboard">Dashboard</button>
 <button class="nav-btn" data-view="venues">Venues</button>
 <button class="nav-btn" data-view="requests">Requests <span class="badge" id="nav-req-count">0</span></button>
+<button type="button" id="theme" class="nav-btn" style="width:40px;height:40px;padding:0;border-radius:50%;font-size:1.1rem;display:grid;place-items:center;" aria-label="Switch theme">☾</button>
 </nav>
 </div>
 <section class="view active" id="view-home">
@@ -277,9 +282,7 @@ renderAll();
 :root { --aura: #8b6cff, #4cc9f0, #5ee6a8, #ffb86b, #ff6fb5, #8b6cff; --spring: cubic-bezier(.34,1.56,.64,1); }
 
 /* drifting aurora background + cursor glow */
-body::before, body::after { content:""; position:fixed; pointer-events:none; z-index:-1; border-radius:50%; }
-body::before { inset:-20%; background:radial-gradient(circle at 25% 30%,#b9a7ff66,transparent 32%),radial-gradient(circle at 75% 35%,#7dd3fc55,transparent 32%),radial-gradient(circle at 55% 75%,#f9a8d455,transparent 32%); animation:drift 14s ease-in-out infinite alternate; }
-body::after { width:420px; height:420px; left:-210px; top:-210px; background:radial-gradient(circle,#8b6cff38,transparent 65%); translate:var(--cx,-999px) var(--cy,-999px); }
+body::before { content:""; position:fixed; pointer-events:none; z-index:-1; border-radius:50%; inset:-20%; background:radial-gradient(circle at 25% 30%,#b9a7ff66,transparent 32%),radial-gradient(circle at 75% 35%,#7dd3fc55,transparent 32%),radial-gradient(circle at 55% 75%,#f9a8d455,transparent 32%); animation:drift 14s ease-in-out infinite alternate; }
 @keyframes drift { to { transform:translate(6%,-5%) rotate(12deg) scale(1.1); } }
 @keyframes spin { to { --a:360deg; } }
 
@@ -293,10 +296,9 @@ body::after { width:420px; height:420px; left:-210px; top:-210px; background:rad
 .pill-nav::before { opacity:.8; }
 .inner-canvas:hover::before,.stat-card:hover::before,.venue-card:hover::before,.request-card:hover::before { opacity:1; }
 
-/* cards: spotlight, tilt, glow */
-.stat-card,.venue-card,.request-card { transition:transform .25s ease, box-shadow .3s; transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ly,0px)); }
-.stat-card,.venue-card,.request-card { background-image:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),#8b6cff24,transparent 70%); }
-.stat-card:hover,.venue-card:hover,.request-card:hover { --ly:-5px; box-shadow:0 14px 34px #8b6cff40,0 0 0 4px #4cc9f014; }
+/* cards: glow */
+.stat-card,.venue-card,.request-card { transition:box-shadow .3s; }
+.stat-card:hover,.venue-card:hover,.request-card:hover { box-shadow:0 14px 34px #8b6cff40,0 0 0 4px #4cc9f014; }
 .view.active :is(.stat-card,.venue-card,.request-card,tbody tr,.section-head,.hero>*) { animation:rise .6s var(--spring) backwards; }
 .view.active :is(.stat-card,.venue-card,.request-card)::before { animation:spin 4s linear infinite; }
 :is(.stat-card,.venue-card,.request-card,tbody tr,.hero>*):nth-child(2) { animation-delay:.08s !important; }
@@ -308,7 +310,7 @@ body::after { width:420px; height:420px; left:-210px; top:-210px; background:rad
 .btn,.nav-btn { position:relative; overflow:hidden; isolation:isolate; transition:all .22s var(--spring), translate .15s ease-out; }
 .btn::after,.nav-btn::after { content:""; position:absolute; top:0; bottom:0; left:-80%; width:50%; background:linear-gradient(100deg,transparent,#b9a7ff80,transparent); transform:skewX(-20deg); pointer-events:none; }
 .btn:hover::after,.nav-btn:hover::after { left:130%; transition:left .6s ease; }
-.btn:hover,.nav-btn:hover { scale:1.07; box-shadow:0 0 0 2px #8b6cff66,0 0 22px #8b6cff99,0 0 44px #4cc9f055; }
+.btn:hover,.nav-btn:hover { box-shadow:0 0 0 2px #8b6cff66,0 0 22px #8b6cff99,0 0 44px #4cc9f055; }
 .btn-green:hover { box-shadow:0 0 0 2px #5ee6a888,0 0 26px #22c55eaa; }
 .btn-danger:hover { box-shadow:0 0 0 2px #ff6b6b77,0 0 26px #ef444499; }
 .btn:active,.nav-btn:active { scale:.93; }
@@ -323,7 +325,7 @@ body::after { width:420px; height:420px; left:-210px; top:-210px; background:rad
 /* inputs */
 textarea { transition:box-shadow .3s, border-color .3s, scale .3s var(--spring); }
 textarea:hover { box-shadow:0 0 0 3px #8b6cff2e,0 0 20px #4cc9f044; }
-textarea:focus { border-color:#8b6cff; scale:1.015; animation:breathe 2.4s ease-in-out infinite; }
+textarea:focus { border-color:#8b6cff; animation:breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 0%,100% { box-shadow:0 0 0 3px #8b6cff55,0 0 18px #8b6cff66; } 50% { box-shadow:0 0 0 5px #4cc9f055,0 0 34px #ff6fb566; } }
 label { transition:color .2s, letter-spacing .2s; }
 div:focus-within>label { color:#6d46e8; letter-spacing:.02em; }
@@ -331,15 +333,13 @@ div:focus-within>label { color:#6d46e8; letter-spacing:.02em; }
 @keyframes shake { 20%,60% { translate:-7px; } 40%,80% { translate:7px; } }
 
 /* details */
-.highlight-box { animation:float 3.5s ease-in-out infinite; transition:scale .3s var(--spring); }
-.highlight-box:hover { scale:1.08; }
+.highlight-box { animation:float 3.5s ease-in-out infinite; }
 @keyframes float { 50% { translate:0 -7px; box-shadow:7px 9px 0 var(--ink),0 0 40px #8b6cff; } }
 .nav-avatar { animation:pulse 2.4s infinite; transition:rotate .6s var(--spring); }
 .nav-avatar:hover { rotate:360deg; }
 .badge,.tag-pending { animation:pulse 1.8s infinite; }
 @keyframes pulse { 0% { box-shadow:0 0 0 0 #8b6cffaa; } 100% { box-shadow:0 0 0 10px #8b6cff00; } }
-.pill-tag,.specs-row span,.section-head h2,.stat-value { transition:translate .2s, scale .25s var(--spring), text-shadow .25s; }
-.pill-tag:hover,.specs-row span:hover { scale:1.1; }
+.pill-tag,.specs-row span,.section-head h2,.stat-value { transition:text-shadow .25s; }
 .specs-row span:hover,.section-head h2:hover,.stat-card:hover .stat-value { text-shadow:0 0 16px #8b6cff99; }
 tbody tr { transition:background .2s, box-shadow .2s; }
 tbody tr:hover { background:linear-gradient(90deg,#b9a7ff33,#4cc9f022,transparent); box-shadow:inset 4px 0 #8b6cff; }
@@ -351,41 +351,28 @@ tbody tr:hover { background:linear-gradient(90deg,#b9a7ff33,#4cc9f022,transparen
 <script>
 /* ===== AURA EFFECTS ===== */
 (() => {
+  const tb = document.getElementById("theme");
+  function applyTheme(mode) {
+    const next = mode === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("qc-theme", next); } catch {}
+    if (tb) {
+      tb.textContent = next === "dark" ? "☀" : "☾";
+      tb.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    }
+  }
+  let saved = "light";
+  try { saved = localStorage.getItem("qc-theme") || "light"; } catch {}
+  applyTheme(saved);
+  if (tb) tb.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    applyTheme(cur === "dark" ? "light" : "dark");
+  });
+
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (calm) return;
-  const CARDS = ".stat-card, .venue-card, .request-card";
 
-  document.addEventListener("pointermove", e => {
-    document.body.style.setProperty("--cx", e.clientX + "px");
-    document.body.style.setProperty("--cy", e.clientY + "px");
-    if (e.pointerType !== "mouse") return;
-    const card = e.target.closest(CARDS);
-    if (card) {
-      const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      card.style.setProperty("--mx", x + "px");
-      card.style.setProperty("--my", y + "px");
-      if (!card.matches(".request-card")) {
-        card.style.setProperty("--rx", (0.5 - y / r.height) * 6 + "deg");
-        card.style.setProperty("--ry", (x / r.width - 0.5) * 6 + "deg");
-      }
-    }
-    const btn = e.target.closest(".btn, .nav-btn");
-    if (btn) {
-      const r = btn.getBoundingClientRect();
-      btn.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.12}px ${(e.clientY - r.top - r.height / 2) * 0.2}px`;
-    }
-  });
-
-  document.addEventListener("pointerout", e => {
-    const el = e.target.closest(`${CARDS}, .btn, .nav-btn`);
-    if (!el || el.contains(e.relatedTarget)) return;
-    el.style.translate = "";
-    el.style.removeProperty("--rx");
-    el.style.removeProperty("--ry");
-  });
-
-  // ripple + click sparks (capture, so it runs before lists re-render)
+  // ripple (capture, so it runs before lists re-render)
   document.addEventListener("click", e => {
     const btn = e.target.closest(".btn, .nav-btn");
     if (!btn) return;
@@ -397,15 +384,6 @@ tbody tr:hover { background:linear-gradient(90deg,#b9a7ff33,#4cc9f022,transparen
     wave.style.top = y - r.top + "px";
     btn.appendChild(wave);
     setTimeout(() => wave.remove(), 700);
-    const colors = ["#8b6cff", "#4cc9f0", "#5ee6a8", "#ffb86b", "#ff6fb5"];
-    for (let i = 0; i < 12; i++) {
-      const s = document.createElement("i"), a = i / 12 * Math.PI * 2;
-      s.className = "spark";
-      s.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % 5]};box-shadow:0 0 8px ${colors[i % 5]}`;
-      document.body.appendChild(s);
-      s.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${Math.cos(a) * 48}px, ${Math.sin(a) * 48}px) scale(0)`, opacity: 0 }],
-        { duration: 600, easing: "ease-out" }).onfinish = () => s.remove();
-    }
   }, true);
 
   // numbers count up when a view opens

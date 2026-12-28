@@ -1,57 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TurfTime | Book a cricket turf</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QUICKCOURT | Book a cricket turf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<nav class="nav">
-  <a href="#top" class="logo">TurfTime</a>
-  <a href="#venues" class="btn">Find a turf</a>
-</nav>
-
-<header class="hero" id="top">
-  <div class="stage">
-    <canvas id="frames" role="img" aria-label="Batsman hitting a ball in a floodlit turf"></canvas>
-    <div class="shade"></div>
-    <div class="loader" id="loader">Loading <span id="percent">0</span>%</div>
-    <div class="progress"><i id="bar"></i></div>
-  </div>
-  <div class="story">
-    <section><h1>Your next six starts here</h1><p>Find a free cricket turf and book your slot. Scroll to play the shot.</p></section>
-    <section><h2>Play under lights</h2><p>Box cricket, practice nets and full turfs, morning to midnight.</p></section>
-    <section><h2>Pick a slot, bring your team</h2><p>See what’s open today and reserve it in two taps.</p></section>
-  </div>
-</header>
-
-<main id="venues">
-  <h2>Available turfs</h2>
-  <div class="filters">
-    <input id="search" type="search" placeholder="Search by name or area" aria-label="Search turfs">
-    <select id="type" aria-label="Turf type">
-      <option value="">All types</option><option>Box cricket</option><option>Practice nets</option><option>Full turf</option>
-    </select>
-    <select id="slot" aria-label="Time slot"><option value="">Any time</option></select>
-  </div>
-  <p id="count" aria-live="polite"></p>
-  <ul id="list"></ul>
-</main>
-
-<dialog id="dialog">
-  <form method="dialog">
-    <h3 id="dName"></h3>
-    <p id="dInfo"></p>
-    <label>Time slot <select id="dSlot"></select></label>
-    <div class="actions">
-      <button value="cancel" class="btn ghost">Cancel</button>
-      <button value="ok" class="btn">Book slot</button>
+  <nav class="nav">
+    <a href="#top" class="brand">QUICKCOURT</a>
+    <div class="nav-actions">
+      <button type="button" id="theme" class="theme-btn" aria-label="Switch to light theme">☀</button>
+      <a href="#venues" class="btn">Find a turf</a>
     </div>
-  </form>
-</dialog>
-<div class="toast" id="toast" role="status"></div>
-<script src="script.js"></script>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="stage">
+      <canvas id="frames" role="img" aria-label="Batsman hitting a ball in a floodlit cricket turf"></canvas>
+      <div class="shade"></div>
+      <div class="loader" id="loader">Loading <span id="percent">0</span>%</div>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+
+    <div class="story">
+      <section class="story-block story-block--left" data-anim="char-bounce">
+        <h1>Your next six starts here.</h1>
+        <p>Find an open cricket turf and book your slot. Scroll to play the shot.</p>
+      </section>
+
+      <section class="story-block story-block--right" data-anim="top-right">
+        <h2>Play under lights.</h2>
+        <p>Box cricket, practice nets and full turfs, morning to midnight.</p>
+      </section>
+
+      <section class="story-block story-block--left" data-anim="slide-left">
+        <h2>Pick a slot, bring your team.</h2>
+        <p>See what’s open today and reserve it in two taps.</p>
+      </section>
+    </div>
+  </header>
+
+  <main id="venues">
+    <h2>Available turfs</h2>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search by turf name or area" aria-label="Search turfs" />
+      <select id="type" aria-label="Turf format">
+        <option value="">All formats</option>
+        <option>Box cricket</option>
+        <option>Practice nets</option>
+        <option>Full turf</option>
+      </select>
+      <select id="slot" aria-label="Time slot">
+        <option value="">Any time</option>
+      </select>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <ul id="list" class="pitch-grid"></ul>
+  </main>
+
+  <dialog id="venueModal" class="venue-modal" aria-labelledby="modalTitle">
+    <div class="modal-shell">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">&times;</button>
+
+      <div id="viewDetails" class="modal-view">
+        <div class="modal-carousel">
+          <img id="modalImg" src="" alt="Cricket turf view" />
+          <button type="button" class="carousel-arrow carousel-arrow--prev" id="modalPrev" aria-label="Previous image">&#8249;</button>
+          <button type="button" class="carousel-arrow carousel-arrow--next" id="modalNext" aria-label="Next image">&#8250;</button>
+          <div class="carousel-dots" id="modalDots" aria-label="Image indicators"></div>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-header-row">
+            <div>
+              <span class="modal-format" id="modalFormat"></span>
+              <h3 id="modalTitle"></h3>
+              <p class="modal-address" id="modalAddress"></p>
+            </div>
+            <div class="modal-price-box">
+              <span class="modal-price" id="modalPrice"></span>
+              <span class="modal-hours" id="modalHours"></span>
+            </div>
+          </div>
+
+          <div class="modal-section">
+            <h4>Amenities provided</h4>
+            <div class="amenities-list" id="modalAmenities"></div>
+          </div>
+
+          <div class="modal-actions">
+            <a id="modalDirections" class="btn ghost" href="#" target="_blank" rel="noopener noreferrer">Directions</a>
+            <button type="button" class="btn" id="openBookingBtn">Book a Slot</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="viewBooking" class="modal-view hidden">
+        <div class="booking-topbar">
+          <button type="button" class="btn ghost btn-sm" id="backToDetailsBtn">&#8592; Back</button>
+          <div>
+            <h3 id="bookingTitle"></h3>
+            <p class="booking-subtitle" id="bookingHours"></p>
+          </div>
+        </div>
+
+        <div class="booking-controls">
+          <label class="control-field">
+            <span>Select Date</span>
+            <input type="date" id="bookingDate" />
+          </label>
+
+          <div class="control-field">
+            <span>Slot Duration</span>
+            <div class="duration-counter">
+              <button type="button" id="durMinus" aria-label="Decrease hours">&minus;</button>
+              <strong id="durValue">1 hr</strong>
+              <button type="button" id="durPlus" aria-label="Increase hours">+</button>
+            </div>
+          </div>
+
+          <div class="control-field equipment-field">
+            <div class="equipment-toggle-row">
+              <label class="switch-label" for="equipmentToggle">
+                <span>Equipments</span>
+                <span class="equip-price-badge">+₹500</span>
+              </label>
+              <input type="checkbox" id="equipmentToggle" class="toggle-input" />
+            </div>
+            <div id="equipmentDetails" class="equipment-details hidden">
+              Includes Tennis &amp; Turf Balls (4x), Willow Bats (2x), Stumps &amp; Cones.
+            </div>
+          </div>
+        </div>
+
+        <div class="slot-legend">
+          <span><i class="dot dot-available"></i> Available</span>
+          <span><i class="dot dot-selected"></i> Your Selected</span>
+          <span><i class="dot dot-booked"></i> Booked</span>
+          <span><i class="dot dot-blocked"></i> Blocked (Offline / Maint.)</span>
+          <span><i class="dot dot-past"></i> Past / Ongoing</span>
+        </div>
+
+        <div id="freezeBanner" class="freeze-banner hidden">
+          <span>Slots temporarily frozen for <strong id="freezeTimer">10:00</strong> until payment</span>
+          <button type="button" class="btn-link-clear" id="clearFrozenBtn">Release</button>
+        </div>
+
+        <div id="slotsGrid" class="slots-grid"></div>
+
+        <div class="bill-bar">
+          <div class="bill-breakdown">
+            <div>Turf (<span id="billSlotCount">0</span> slot<span id="billSlotPlural">s</span>): <strong id="billPitchCost">₹0</strong></div>
+            <div>Equipments: <strong id="billEquipCost">₹0</strong></div>
+            <div class="bill-total">Total Bill: <strong id="billTotal">₹0</strong></div>
+          </div>
+          <div class="payment-controls">
+            <select id="paymentMethod" aria-label="Payment method">
+              <option value="UPI">UPI</option>
+              <option value="Card">Debit / Credit Card</option>
+              <option value="NetBanking">NetBanking</option>
+            </select>
+            <button type="button" class="btn" id="payNowBtn" disabled>Pay &amp; Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="freezeConfirmModal" class="confirm-popup" aria-labelledby="freezeConfirmTitle">
+    <h4 id="freezeConfirmTitle">Freeze this slot?</h4>
+    <p id="freezeConfirmText">Do you want to book this slot so we can freeze it for 10 minutes?</p>
+    <div class="confirm-popup-actions">
+      <button type="button" class="btn ghost btn-sm" id="cancelFreezeBtn">Cancel</button>
+      <button type="button" class="btn btn-sm" id="confirmFreezeBtn">Yes, Freeze Slot</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
 </body>
 </html>

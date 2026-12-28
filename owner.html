@@ -26,6 +26,32 @@
       --shadow-pill: 0 8px 24px rgba(20, 24, 38, 0.08);
     }
 
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #eaf3ff;
+      --muted: #93a6c4;
+      --line: rgba(147, 166, 196, 0.22);
+      --white: rgba(9, 17, 36, 0.92);
+      --lavender: #8b6cff;
+      --lavender-soft: rgba(139, 108, 255, 0.18);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+    }
+
+    :root[data-theme="dark"] body { background: #040916; color: #eaf3ff; }
+    :root[data-theme="dark"] .inner-canvas,
+    :root[data-theme="dark"] .stat-card,
+    :root[data-theme="dark"] .venue-card,
+    :root[data-theme="dark"] .pill-nav,
+    :root[data-theme="dark"] input,
+    :root[data-theme="dark"] select { background: rgba(9, 17, 36, 0.92); color: #eaf3ff; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; min-height: 100vh; }
 
@@ -173,7 +199,7 @@
       border-color: #b7e2c9;
     }
 
-    .slot-tile:hover:not(.booked) { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+    .slot-tile:hover:not(.booked) { box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
     .slot-tile span { display: block; font-size: 0.72rem; font-weight: 500; margin-top: 3px; opacity: 0.85; }
     .slot-tile.blocked { background: var(--amber-soft); color: var(--amber); border-color: #f5d090; }
     .slot-tile.booked { background: var(--blue-soft); color: var(--blue); border-color: #bfdbfe; cursor: not-allowed; }
@@ -262,6 +288,7 @@
         <button class="nav-btn" data-view="facilities">Facilities</button>
         <button class="nav-btn" data-view="bookings">Bookings</button>
         <button class="nav-btn" data-view="billing">Billing</button>
+        <button type="button" id="theme" class="nav-btn" style="width:40px;height:40px;padding:0;border-radius:50%;font-size:1.1rem;display:grid;place-items:center;" aria-label="Switch theme">☾</button>
       </nav>
     </div>
 
@@ -564,7 +591,27 @@
       venues = loadJSON(VENUE_STORAGE_KEY, DEFAULT_VENUES);
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
       document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${name}`));
-      renderAll();
+      (() => {
+      const tb = document.getElementById("theme");
+      function applyTheme(mode) {
+        const next = mode === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("qc-theme", next); } catch {}
+        if (tb) {
+          tb.textContent = next === "dark" ? "☀" : "☾";
+          tb.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        }
+      }
+      let saved = "light";
+      try { saved = localStorage.getItem("qc-theme") || "light"; } catch {}
+      applyTheme(saved);
+      if (tb) tb.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+    })();
+
+    renderAll();
     }
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -752,7 +799,27 @@
       localStorage.setItem(VENUE_STORAGE_KEY, JSON.stringify(venues));
       e.target.reset();
       showToast(`${newVenue.name} submitted to Admin Requests!`);
-      renderAll();
+      (() => {
+      const tb = document.getElementById("theme");
+      function applyTheme(mode) {
+        const next = mode === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("qc-theme", next); } catch {}
+        if (tb) {
+          tb.textContent = next === "dark" ? "☀" : "☾";
+          tb.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        }
+      }
+      let saved = "light";
+      try { saved = localStorage.getItem("qc-theme") || "light"; } catch {}
+      applyTheme(saved);
+      if (tb) tb.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+    })();
+
+    renderAll();
     });
 
     document.getElementById("verify-qr-btn").addEventListener("click", () => {
@@ -780,6 +847,26 @@
       renderBookings();
       renderBilling();
     }
+
+    (() => {
+      const tb = document.getElementById("theme");
+      function applyTheme(mode) {
+        const next = mode === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("qc-theme", next); } catch {}
+        if (tb) {
+          tb.textContent = next === "dark" ? "☀" : "☾";
+          tb.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        }
+      }
+      let saved = "light";
+      try { saved = localStorage.getItem("qc-theme") || "light"; } catch {}
+      applyTheme(saved);
+      if (tb) tb.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+    })();
 
     renderAll();
   </script>

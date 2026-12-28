@@ -90,29 +90,19 @@ body {
   transition: background .35s ease, color .25s ease;
 }
 
-/* ===== AURA BACKDROP & CURSOR GLOW ===== */
-body::before, body::after {
+/* ===== AURA BACKDROP ===== */
+body::before {
   content: "";
   position: fixed;
   pointer-events: none;
   z-index: -1;
   border-radius: 50%;
-}
-body::before {
   inset: -20%;
   background:
     radial-gradient(circle at 25% 30%, var(--aurora-1), transparent 32%),
     radial-gradient(circle at 75% 35%, var(--aurora-2), transparent 32%),
     radial-gradient(circle at 55% 75%, var(--aurora-3), transparent 32%);
   animation: drift 14s ease-in-out infinite alternate;
-}
-body::after {
-  width: 420px;
-  height: 420px;
-  left: -210px;
-  top: -210px;
-  background: radial-gradient(circle, var(--cursor-aura), transparent 65%);
-  translate: var(--cx, -999px) var(--cy, -999px);
 }
 @keyframes drift { to { transform: translate(6%, -5%) rotate(12deg) scale(1.1); } }
 @keyframes spin { to { --a: 360deg; } }
@@ -351,8 +341,7 @@ body::after {
   color: var(--card-ink);
   min-height: 270px;
   box-shadow: var(--card-shadow);
-  transition: transform .25s ease, box-shadow .3s ease, border-color .25s ease, background .3s ease;
-  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ly, 0px));
+  transition: box-shadow .3s ease, border-color .25s ease, background .3s ease;
 }
 .sport-card::before {
   content: "";
@@ -372,7 +361,6 @@ body::after {
 }
 .sport-card:hover::before { opacity: 1; }
 .sport-card:hover {
-  --ly: -6px;
   box-shadow: var(--card-hover), 0 0 0 4px rgba(76, 201, 240, .14);
 }
 .sport-card:active { scale: .96; }
@@ -395,7 +383,6 @@ body::after {
   transition: transform .35s var(--spring), opacity .3s ease;
 }
 .sport-card:hover .sport-art svg {
-  transform: scale(1.1) rotate(-4deg);
   opacity: .74;
 }
 .sport-art::after {
@@ -537,12 +524,10 @@ body::after {
 .stat-card {
   position: relative;
   background: var(--surface-subtle);
-  background-image: radial-gradient(240px circle at var(--mx, -300px) var(--my, -300px), var(--card-spot), transparent 70%);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 18px;
-  transition: transform .25s ease, box-shadow .3s;
-  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ly, 0px));
+  transition: box-shadow .3s;
 }
 .stat-card::before {
   content: "";
@@ -560,7 +545,7 @@ body::after {
   animation: spin 4s linear infinite;
 }
 .stat-card:hover::before { opacity: 1; }
-.stat-card:hover { --ly: -5px; box-shadow: var(--card-hover-shadow); }
+.stat-card:hover { box-shadow: var(--card-hover-shadow); }
 .stat-card:hover .stat-value { text-shadow: 0 0 16px #8b6cff99; }
 .stat-label { font-size: .76rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
 .stat-value { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; transition: translate .2s, scale .25s var(--spring), text-shadow .25s; }
@@ -595,7 +580,7 @@ body::after {
   pointer-events: none;
 }
 .btn:hover::after, .nav-btn:hover::after, .profile-trigger:hover::after { left: 130%; transition: left .6s ease; }
-.btn:hover, .nav-btn:hover { scale: 1.07; box-shadow: 0 0 0 2px #8b6cff66, 0 0 22px #8b6cff99, 0 0 44px #4cc9f055; }
+.btn:hover, .nav-btn:hover { box-shadow: 0 0 0 2px #8b6cff66, 0 0 22px #8b6cff99, 0 0 44px #4cc9f055; }
 .btn:active, .nav-btn:active { scale: .93; }
 :is(.btn, .nav-btn, .profile-trigger):focus-visible { outline: 2px solid #8b6cff; outline-offset: 3px; }
 
@@ -621,9 +606,7 @@ body::after {
   border-radius: 999px;
   text-transform: uppercase;
   letter-spacing: .04em;
-  transition: scale .25s var(--spring);
 }
-.pill-tag:hover { scale: 1.08; }
 .tag-confirmed, .tag-live { background: var(--green-soft); color: var(--green); }
 .tag-upcoming, .tag-admin { background: var(--lavender-soft); color: var(--ink); }
 .tag-cancelled { background: var(--danger-soft); color: var(--danger); }
@@ -651,7 +634,7 @@ input, select, textarea {
   transition: box-shadow .3s, border-color .3s, scale .3s var(--spring);
 }
 input:hover, select:hover, textarea:hover { box-shadow: 0 0 0 3px #8b6cff2e, 0 0 20px #4cc9f044; }
-input:focus, select:focus, textarea:focus { border-color: #8b6cff; scale: 1.01; }
+input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
 
 .view.active :is(.stat-card, .sport-card, tbody tr, .section-head, .hero > *) {
   animation: rise .6s var(--spring) backwards;
@@ -715,6 +698,7 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; scale: 1.01; 
       <button class="nav-btn active" data-view="home">Home</button>
       <button class="nav-btn" data-view="bookings">My Bookings <span class="badge" id="nav-booking-count">0</span></button>
       <button class="nav-btn" data-view="matches">Open Matches</button>
+      <button type="button" id="theme" class="nav-btn" style="width:40px;height:40px;padding:0;border-radius:50%;font-size:1.1rem;display:grid;place-items:center;" aria-label="Switch theme">☾</button>
       <div class="profile-wrap">
         <button class="profile-trigger" id="profile-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Player profile and settings" title="Profile & Settings">
           AN
@@ -744,7 +728,7 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; scale: 1.01; 
             <span>Payment Methods</span>
             <span class="menu-pill">UPI</span>
           </button>
-          <button class="menu-item danger" role="menuitem" onclick="showToast('Signed out of current session preview.')">
+          <button class="menu-item danger" role="menuitem" onclick="localStorage.removeItem('qc_role'); window.location.href='login.html';">
             <span>Sign Out</span>
           </button>
         </div>
@@ -947,7 +931,7 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; scale: 1.01; 
 <div class="toast" id="toast"></div>
 
 <script>
-const THEME_KEY = "quickcourt_theme_mode_v1";
+const THEME_KEY = "qc-theme";
 const PROFILE_KEY = "quickcourt_player_profile_v1";
 const BOOKINGS_KEY = "quickcourt_player_bookings_v1";
 
@@ -1023,6 +1007,11 @@ function applyTheme(mode) {
   document.documentElement.setAttribute("data-theme", next);
   try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
   $("theme-pill-label").textContent = next === "dark" ? "Dark Aura" : "Light Aura";
+  const tb = $("theme");
+  if (tb) {
+    tb.textContent = next === "dark" ? "☀" : "☾";
+    tb.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  }
 }
 function toggleTheme() {
   applyTheme(getTheme() === "dark" ? "light" : "dark");
@@ -1031,6 +1020,7 @@ function toggleTheme() {
 
 $("toggle-theme-btn").addEventListener("click", toggleTheme);
 $("settings-theme-btn").addEventListener("click", toggleTheme);
+if ($("theme")) $("theme").addEventListener("click", toggleTheme);
 
 const profileBtn = $("profile-btn");
 const profileMenu = $("profile-menu");
@@ -1178,36 +1168,6 @@ renderAll();
   const CARDS = ".stat-card, .sport-card";
   const BTNS = ".btn, .nav-btn, .profile-trigger";
 
-  document.addEventListener("pointermove", e => {
-    document.body.style.setProperty("--cx", e.clientX + "px");
-    document.body.style.setProperty("--cy", e.clientY + "px");
-    if (e.pointerType !== "mouse") return;
-
-    const card = e.target.closest(CARDS);
-    if (card) {
-      const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      card.style.setProperty("--mx", x + "px");
-      card.style.setProperty("--my", y + "px");
-      card.style.setProperty("--rx", (0.5 - y / r.height) * 6 + "deg");
-      card.style.setProperty("--ry", (x / r.width - 0.5) * 6 + "deg");
-    }
-
-    const btn = e.target.closest(BTNS);
-    if (btn) {
-      const r = btn.getBoundingClientRect();
-      btn.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.12}px ${(e.clientY - r.top - r.height / 2) * 0.2}px`;
-    }
-  });
-
-  document.addEventListener("pointerout", e => {
-    const el = e.target.closest(`${CARDS}, ${BTNS}`);
-    if (!el || el.contains(e.relatedTarget)) return;
-    el.style.translate = "";
-    el.style.removeProperty("--rx");
-    el.style.removeProperty("--ry");
-  });
-
   document.addEventListener("click", e => {
     const btn = e.target.closest(BTNS);
     if (!btn) return;
@@ -1219,18 +1179,6 @@ renderAll();
     wave.style.top = y - r.top + "px";
     btn.appendChild(wave);
     setTimeout(() => wave.remove(), 700);
-
-    const colors = ["#8b6cff", "#4cc9f0", "#5ee6a8", "#ffb86b", "#ff6fb5"];
-    for (let i = 0; i < 12; i++) {
-      const s = document.createElement("i"), a = (i / 12) * Math.PI * 2;
-      s.className = "spark";
-      s.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % 5]};box-shadow:0 0 8px ${colors[i % 5]}`;
-      document.body.appendChild(s);
-      s.animate(
-        [{ transform: "none", opacity: 1 }, { transform: `translate(${Math.cos(a) * 48}px, ${Math.sin(a) * 48}px) scale(0)`, opacity: 0 }],
-        { duration: 600, easing: "ease-out" }
-      ).onfinish = () => s.remove();
-    }
   }, true);
 
   const runs = new WeakMap();

@@ -1,28 +1,76 @@
-/* ---------- Scroll-driven frames ---------- */
+/* ---------- Theme toggle (synced with qc-theme across QuickCourt) ---------- */
+(() => {
+  const root = document.documentElement;
+  const tb = document.getElementById("theme");
+  let isLight = false;
+
+  function applyTheme(light) {
+    isLight = light;
+    root.dataset.theme = light ? "light" : "dark";
+    if (tb) {
+      tb.textContent = light ? "☾" : "☀";
+      const label = light ? "Switch to dark theme" : "Switch to light theme";
+      tb.setAttribute("aria-label", label);
+      tb.title = label;
+    }
+  }
+
+  let saved = null;
+  try { saved = localStorage.getItem("qc-theme"); } catch {}
+  applyTheme(saved === "light");
+
+  if (tb) {
+    tb.addEventListener("click", () => {
+      applyTheme(!isLight);
+      try { localStorage.setItem("qc-theme", isLight ? "light" : "dark"); } catch {}
+    });
+  }
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target.closest(".btn, .theme-btn");
+      if (!btn || btn.disabled) return;
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX || r.left + r.width / 2;
+      const y = e.clientY || r.top + r.height / 2;
+      const wave = document.createElement("span");
+      wave.className = "ripple";
+      wave.style.left = `${x - r.left}px`;
+      wave.style.top = `${y - r.top}px`;
+      btn.appendChild(wave);
+      setTimeout(() => wave.remove(), 680);
+    },
+    true
+  );
+})();
+
+/* ---------- Scroll-driven cricket frames ---------- */
 const TOTAL = 79;
-const framePath = i => `../assets/cricketframes/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
+const framePath = (i) => `../assets/cricketframes/ezgif-frame-${String(i + 1).padStart(3, "0")}.jpg`;
 
 const canvas = document.getElementById("frames");
-const ctx = canvas.getContext("2d");
-const hero = document.querySelector(".hero");
+const ctx = canvas.getContext("2d", { alpha: false });
 const venuesSection = document.getElementById("venues");
 const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let current = 0, target = 0, drawn = null, done = 0;
+let current = 0;
+let target = 0;
+let drawn = null;
+let done = 0;
 
 const images = Array.from({ length: TOTAL }, (_, i) => {
   const img = new Image();
   img.onload = img.onerror = () => {
     done++;
-    document.getElementById("percent").textContent = Math.round(done / TOTAL * 100);
+    document.getElementById("percent").textContent = Math.round((done / TOTAL) * 100);
     if (done === TOTAL) document.getElementById("loader").hidden = true;
-    drawn = null; // redraw, a closer frame may now be ready
+    drawn = null;
   };
   img.src = framePath(i);
   return img;
 });
 
-// Use the closest frame that has loaded, so the screen is never blank
 function nearest(i) {
   for (let d = 0; d < TOTAL; d++) {
     for (const img of [images[i - d], images[i + d]]) {
@@ -34,11 +82,14 @@ function nearest(i) {
 function draw() {
   const img = nearest(Math.round(current));
   if (!img || img === drawn) return;
-  const w = canvas.width, h = canvas.height;
-  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight); // like object-fit: cover
-  const iw = img.naturalWidth * scale, ih = img.naturalHeight * scale;
-  // keep the batsman (48% from the left) centred on narrow screens
+
+  const w = canvas.width;
+  const h = canvas.height;
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const iw = img.naturalWidth * scale;
+  const ih = img.naturalHeight * scale;
   const x = Math.min(0, Math.max(w - iw, w / 2 - iw * 0.48));
+
   ctx.drawImage(img, x, (h - ih) / 2, iw, ih);
   drawn = img;
 }
@@ -52,9 +103,8 @@ function resize() {
 }
 
 function onScroll() {
-  // Ends when the venue list reaches the top, so frames keep playing as it slides in
   const end = venuesSection.offsetTop;
-  const progress = Math.min(1, Math.max(0, scrollY / end));
+  const progress = end > 0 ? Math.min(1, Math.max(0, scrollY / end)) : 0;
   target = progress * (TOTAL - 1);
   document.getElementById("bar").style.transform = `scaleX(${progress})`;
 }
@@ -65,63 +115,561 @@ function tick() {
   requestAnimationFrame(tick);
 }
 
+/* ---------- Animated story headlines ---------- */
+function initStoryAnimations() {
+  const blocks = document.querySelectorAll(".story-block");
+
+  blocks.forEach((block) => {
+    const heading = block.querySelector("h1, h2");
+    if (!heading) return;
+
+    const mode = block.dataset.anim;
+    const text = heading.textContent.trim();
+    heading.textContent = "";
+
+    if (mode === "char-bounce") {
+      let idx = 0;
+      const words = text.split(" ");
+      words.forEach((word, wIdx) => {
+        const wrap = document.createElement("span");
+        wrap.style.display = "inline-block";
+        wrap.style.whiteSpace = "nowrap";
+
+        for (const ch of word) {
+          const span = document.createElement("span");
+          span.className = "char";
+          span.style.setProperty("--i", String(idx++));
+          span.textContent = ch;
+          wrap.appendChild(span);
+        }
+
+        heading.appendChild(wrap);
+        if (wIdx < words.length - 1) {
+          const sp = document.createElement("span");
+          sp.className = "word-space";
+          sp.textContent = "\u00A0";
+          heading.appendChild(sp);
+        }
+      });
+    } else {
+      const words = text.split(" ");
+      words.forEach((word, idx) => {
+        const span = document.createElement("span");
+        span.className = "word";
+        span.style.setProperty("--i", String(idx));
+        span.textContent = word;
+        heading.appendChild(span);
+
+        if (idx < words.length - 1) {
+          const sp = document.createElement("span");
+          sp.className = "word-space";
+          sp.textContent = "\u00A0";
+          heading.appendChild(sp);
+        }
+      });
+    }
+  });
+
+  if (!("IntersectionObserver" in window)) {
+    blocks.forEach((b) => b.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle("is-visible", entry.isIntersecting);
+      });
+    },
+    { threshold: 0.25 }
+  );
+
+  blocks.forEach((b) => observer.observe(b));
+}
+
 addEventListener("scroll", onScroll, { passive: true });
 addEventListener("resize", resize);
+initStoryAnimations();
 resize();
 tick();
 
-/* ---------- Venues (sample data: replace with yours) ---------- */
-const venues = [
-  { name: "Boundary Box Arena", area: "Station Road", type: "Box cricket", price: 900, slots: ["07:00", "18:00", "21:00"] },
-  { name: "Cover Drive Nets", area: "College Road", type: "Practice nets", price: 400, slots: ["06:00", "07:00", "17:00"] },
-  { name: "Floodlight Sports Turf", area: "Market Yard", type: "Full turf", price: 1500, slots: ["18:00", "19:00", "22:00"] },
-  { name: "Yorker Yard", area: "Lake View", type: "Box cricket", price: 800, slots: ["17:00", "20:00"] },
-  { name: "Green Crease Ground", area: "Highway Junction", type: "Full turf", price: 1800, slots: ["06:00", "19:00", "21:00"] },
-];
+/* ---------- Cricket Turfs Data & Booking Flow ---------- */
+const EQUIPMENT_COST = 500;
+const FREEZE_DURATION_MS = 10 * 60 * 1000;
+const $ = (id) => document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-[...new Set(venues.flatMap(v => v.slots))].sort().forEach(s => $("slot").add(new Option(s, s)));
-
-function render() {
-  const q = $("search").value.trim().toLowerCase();
-  const type = $("type").value, slot = $("slot").value;
-  const found = venues.filter(v =>
-    `${v.name} ${v.area}`.toLowerCase().includes(q) &&
-    (!type || v.type === type) &&
-    (!slot || v.slots.includes(slot)));
-
-  $("count").textContent = `${found.length} ${found.length === 1 ? "turf" : "turfs"} found`;
-  $("list").innerHTML = found.map(v => `
-    <li>
-      <div><h3>${v.name}</h3><p>${v.area}, ${v.type}</p>
-      <p>${v.slots.length ? "Open today: " + v.slots.join(", ") : "Fully booked today"}</p></div>
-      <span class="price">₹${v.price}/hr</span>
-      <button class="btn" data-id="${venues.indexOf(v)}" ${v.slots.length ? "" : "disabled"}>Book</button>
-    </li>`).join("") || `<li class="empty">No turfs match. Try another area or time.</li>`;
+function todayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
-let selected;
-$("list").addEventListener("click", e => {
-  const id = e.target.dataset.id;
-  if (id === undefined) return;
-  selected = venues[id];
-  $("dName").textContent = selected.name;
-  $("dInfo").textContent = `${selected.area}, ₹${selected.price} per hour`;
-  $("dSlot").replaceChildren(...selected.slots.map(s => new Option(s, s)));
-  if (selected.slots.includes($("slot").value)) $("dSlot").value = $("slot").value;
-  $("dialog").returnValue = "";
-  $("dialog").showModal();
+function formatHour(h) {
+  const period = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:00 ${period}`;
+}
+
+const venues = [
+  {
+    id: "boundary-box",
+    name: "Boundary Box Arena",
+    address: "18 Station Road, Gauripada, Kalyan West",
+    area: "Station Road",
+    type: "Box cricket",
+    price: 900,
+    openHour: 11,
+    closeHour: 19,
+    amenities: ["LED Floodlights", "High-Net Enclosure", "Drinking Water", "Parking", "Washroom"],
+    images: [
+      "../assets/pitches/cricket-1.jpg",
+      "../assets/pitches/cricket-2.jpg",
+      "../assets/cricketframes/ezgif-frame-001.jpg"
+    ],
+    bookedByDate: { [todayStr()]: [14] },
+    blockedByDate: { [todayStr()]: [16] }
+  },
+  {
+    id: "cover-drive",
+    name: "Cover Drive Nets",
+    address: "9 College Road, Near Sports Complex, Kalyan",
+    area: "College Road",
+    type: "Practice nets",
+    price: 450,
+    openHour: 11,
+    closeHour: 22,
+    amenities: ["Bowling Machine", "Astroturf Strip", "Floodlights", "Parking", "First Aid"],
+    images: [
+      "../assets/pitches/cricket-2.jpg",
+      "../assets/cricketframes/ezgif-frame-030.jpg",
+      "../assets/pitches/cricket-1.jpg"
+    ],
+    bookedByDate: { [todayStr()]: [18] },
+    blockedByDate: { [todayStr()]: [15] }
+  },
+  {
+    id: "floodlight-cricket",
+    name: "Floodlight Sports Turf",
+    address: "Plot 12, Market Yard Ring Road, Kalyan East",
+    area: "Market Yard",
+    type: "Full turf",
+    price: 1500,
+    openHour: 10,
+    closeHour: 21,
+    amenities: ["Stadium Floodlights", "Changing Rooms", "Digital Scoreboard", "Cafeteria", "Free Parking"],
+    images: [
+      "../assets/cricketframes/ezgif-frame-001.jpg",
+      "../assets/pitches/cricket-1.jpg",
+      "../assets/pitches/cricket-2.jpg"
+    ],
+    bookedByDate: { [todayStr()]: [17] },
+    blockedByDate: { [todayStr()]: [13] }
+  },
+  {
+    id: "yorker-yard",
+    name: "Yorker Yard",
+    address: "Lake View Promenade, Sector 4, Thane",
+    area: "Lake View",
+    type: "Box cricket",
+    price: 800,
+    openHour: 11,
+    closeHour: 19,
+    amenities: ["Cushioned Turf", "Floodlights", "Water Cooler", "Washroom"],
+    images: [
+      "../assets/pitches/cricket-1.jpg",
+      "../assets/cricketframes/ezgif-frame-050.jpg",
+      "../assets/pitches/cricket-2.jpg"
+    ],
+    bookedByDate: { [todayStr()]: [15] },
+    blockedByDate: {}
+  }
+];
+
+const cardImageIndex = new Map(venues.map((v) => [v.id, 0]));
+
+const allHours = new Set();
+venues.forEach((v) => {
+  for (let h = v.openHour; h < v.closeHour; h++) allHours.add(h);
+});
+[...allHours].sort((a, b) => a - b).forEach((h) => $("slot").add(new Option(formatHour(h), String(h))));
+
+function showToast(msg) {
+  const toast = $("toast");
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+function renderList() {
+  const q = $("search").value.trim().toLowerCase();
+  const type = $("type").value;
+  const hourFilter = $("slot").value ? Number($("slot").value) : null;
+
+  const found = venues.filter((v) => {
+    const matchesText = `${v.name} ${v.address} ${v.area}`.toLowerCase().includes(q);
+    const matchesType = !type || v.type === type;
+    const matchesHour = hourFilter === null || (hourFilter >= v.openHour && hourFilter < v.closeHour);
+    return matchesText && matchesType && matchesHour;
+  });
+
+  $("count").textContent = `${found.length} ${found.length === 1 ? "turf" : "turfs"} found`;
+
+  $("list").innerHTML =
+    found
+      .map((v) => {
+        const imgIdx = cardImageIndex.get(v.id) || 0;
+        return `
+      <li class="pitch-card" data-venue-id="${v.id}">
+        <div class="card-carousel">
+          <img src="${v.images[imgIdx]}" alt="${v.name} photo ${imgIdx + 1}" />
+          <button type="button" class="carousel-arrow carousel-arrow--prev" data-card-prev="${v.id}" aria-label="Previous photo">&#8249;</button>
+          <button type="button" class="carousel-arrow carousel-arrow--next" data-card-next="${v.id}" aria-label="Next photo">&#8250;</button>
+        </div>
+        <div class="card-body">
+          <div class="card-meta-row">
+            <h3>${v.name}</h3>
+            <span class="price">₹${v.price}/hr</span>
+          </div>
+          <p class="card-address">${v.address}</p>
+          <p class="card-hours">Open ${formatHour(v.openHour)} – ${formatHour(v.closeHour)}</p>
+          <div class="card-footer">
+            <span class="format-pill">${v.type}</span>
+            <button type="button" class="btn btn-sm" data-view-id="${v.id}">View</button>
+          </div>
+        </div>
+      </li>`;
+      })
+      .join("") || `<li class="empty">No turfs match. Try another area or time.</li>`;
+}
+
+$("list").addEventListener("click", (e) => {
+  const prevId = e.target.dataset.cardPrev;
+  const nextId = e.target.dataset.cardNext;
+  const viewId = e.target.dataset.viewId;
+
+  if (prevId || nextId) {
+    const id = prevId || nextId;
+    const venue = venues.find((v) => v.id === id);
+    if (!venue) return;
+    const cur = cardImageIndex.get(id) || 0;
+    const next = prevId
+      ? (cur - 1 + venue.images.length) % venue.images.length
+      : (cur + 1) % venue.images.length;
+    cardImageIndex.set(id, next);
+    const card = e.target.closest(".pitch-card");
+    const imgEl = card.querySelector(".card-carousel img");
+    imgEl.src = venue.images[next];
+    imgEl.alt = `${venue.name} photo ${next + 1}`;
+    return;
+  }
+
+  if (viewId) {
+    const venue = venues.find((v) => v.id === viewId);
+    if (venue) openVenueModal(venue);
+  }
 });
 
-$("dialog").addEventListener("close", () => {
-  if ($("dialog").returnValue !== "ok") return;
-  const time = $("dSlot").value;
-  selected.slots = selected.slots.filter(s => s !== time);
-  render();
-  $("toast").textContent = `Booked ${selected.name} at ${time}`;
-  $("toast").classList.add("show");
-  setTimeout(() => $("toast").classList.remove("show"), 2500);
+const modal = $("venueModal");
+let activeVenue = null;
+let modalImgIdx = 0;
+let durationHours = 1;
+let frozenHours = [];
+let pendingConfirmHour = null;
+let freezeExpiresAt = null;
+let freezeIntervalId = null;
+
+function renderModalCarousel() {
+  if (!activeVenue) return;
+  $("modalImg").src = activeVenue.images[modalImgIdx];
+  $("modalImg").alt = `${activeVenue.name} photo ${modalImgIdx + 1}`;
+
+  $("modalDots").innerHTML = activeVenue.images
+    .map(
+      (_, idx) =>
+        `<button type="button" class="carousel-dot ${idx === modalImgIdx ? "is-active" : ""}" data-dot-idx="${idx}" aria-label="Image ${idx + 1}"></button>`
+    )
+    .join("");
+}
+
+function openVenueModal(venue) {
+  activeVenue = venue;
+  modalImgIdx = cardImageIndex.get(venue.id) || 0;
+
+  $("modalFormat").textContent = venue.type;
+  $("modalTitle").textContent = venue.name;
+  $("modalAddress").textContent = venue.address;
+  $("modalPrice").textContent = `₹${venue.price}/hr`;
+  $("modalHours").textContent = `Open ${formatHour(venue.openHour)} – ${formatHour(venue.closeHour)}`;
+  $("modalAmenities").innerHTML = venue.amenities.map((a) => `<span class="amenity-chip">${a}</span>`).join("");
+  $("modalDirections").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.name + ", " + venue.address)}`;
+
+  renderModalCarousel();
+  $("viewDetails").classList.remove("hidden");
+  $("viewBooking").classList.add("hidden");
+  modal.showModal();
+}
+
+$("modalPrev").addEventListener("click", () => {
+  if (!activeVenue) return;
+  modalImgIdx = (modalImgIdx - 1 + activeVenue.images.length) % activeVenue.images.length;
+  renderModalCarousel();
 });
 
-["search", "type", "slot"].forEach(id => $(id).addEventListener("input", render));
-render();
+$("modalNext").addEventListener("click", () => {
+  if (!activeVenue) return;
+  modalImgIdx = (modalImgIdx + 1) % activeVenue.images.length;
+  renderModalCarousel();
+});
+
+$("modalDots").addEventListener("click", (e) => {
+  const idx = e.target.dataset.dotIdx;
+  if (idx === undefined) return;
+  modalImgIdx = Number(idx);
+  renderModalCarousel();
+});
+
+$("modalClose").addEventListener("click", () => {
+  clearFreezeState();
+  modal.close();
+});
+
+modal.addEventListener("close", () => {
+  clearFreezeState();
+});
+
+$("openBookingBtn").addEventListener("click", () => {
+  if (!activeVenue) return;
+  $("bookingTitle").textContent = activeVenue.name;
+  $("bookingHours").textContent = `Open ${formatHour(activeVenue.openHour)} – ${formatHour(activeVenue.closeHour)} · ₹${activeVenue.price}/hr`;
+
+  const dateInput = $("bookingDate");
+  const today = todayStr();
+  dateInput.min = today;
+  dateInput.value = today;
+
+  durationHours = 1;
+  $("durValue").textContent = "1 hr";
+  $("equipmentToggle").checked = false;
+  $("equipmentDetails").classList.add("hidden");
+  clearFreezeState();
+
+  $("viewDetails").classList.add("hidden");
+  $("viewBooking").classList.remove("hidden");
+  renderSlots();
+  updateBill();
+});
+
+$("backToDetailsBtn").addEventListener("click", () => {
+  clearFreezeState();
+  $("viewBooking").classList.add("hidden");
+  $("viewDetails").classList.remove("hidden");
+});
+
+function clearFreezeState() {
+  frozenHours = [];
+  pendingConfirmHour = null;
+  freezeExpiresAt = null;
+  if (freezeIntervalId) {
+    clearInterval(freezeIntervalId);
+    freezeIntervalId = null;
+  }
+  $("freezeBanner").classList.add("hidden");
+  if ($("freezeConfirmModal").open) {
+    $("freezeConfirmModal").close();
+  }
+}
+
+function startFreezeTimer() {
+  freezeExpiresAt = Date.now() + FREEZE_DURATION_MS;
+  $("freezeBanner").classList.remove("hidden");
+
+  if (freezeIntervalId) clearInterval(freezeIntervalId);
+  const updateTimer = () => {
+    const remaining = Math.max(0, freezeExpiresAt - Date.now());
+    const mins = Math.floor(remaining / 60000);
+    const secs = Math.floor((remaining % 60000) / 1000);
+    $("freezeTimer").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+    if (remaining <= 0) {
+      clearFreezeState();
+      renderSlots();
+      updateBill();
+      showToast("10-minute slot freeze expired. Please select again.");
+    }
+  };
+
+  updateTimer();
+  freezeIntervalId = setInterval(updateTimer, 1000);
+}
+
+function getSubSlotStatus(venue, dateStr, hour) {
+  const now = new Date();
+  const isToday = dateStr === todayStr();
+  if (isToday && hour <= now.getHours()) return "past";
+  if ((venue.bookedByDate[dateStr] || []).includes(hour)) return "booked";
+  if ((venue.blockedByDate[dateStr] || []).includes(hour)) return "blocked";
+  return "available";
+}
+
+function getBlockStatus(venue, dateStr, startHour, span) {
+  const statuses = [];
+  for (let h = startHour; h < startHour + span; h++) {
+    statuses.push(getSubSlotStatus(venue, dateStr, h));
+  }
+  if (statuses.includes("past")) return "past";
+  if (statuses.includes("booked")) return "booked";
+  if (statuses.includes("blocked")) return "blocked";
+  if (frozenHours.includes(startHour)) return "selected";
+  return "available";
+}
+
+function renderSlots() {
+  if (!activeVenue) return;
+  const dateStr = $("bookingDate").value || todayStr();
+  const grid = $("slotsGrid");
+  const blocks = [];
+
+  for (let h = activeVenue.openHour; h + durationHours <= activeVenue.closeHour; h += durationHours) {
+    const status = getBlockStatus(activeVenue, dateStr, h, durationHours);
+    const label = `${formatHour(h)} – ${formatHour(h + durationHours)}`;
+    const statusText =
+      status === "available"
+        ? "Available"
+        : status === "selected"
+        ? "Frozen (Selected)"
+        : status === "booked"
+        ? "Booked"
+        : status === "blocked"
+        ? "Blocked"
+        : "Past / Ongoing";
+    const disabled = status === "booked" || status === "blocked" || status === "past";
+
+    blocks.push(`
+      <button type="button" class="slot-btn slot-btn--${status}" data-slot-hour="${h}" data-slot-status="${status}" ${disabled ? "disabled" : ""}>
+        <span>${label}</span>
+        <small>${statusText}</small>
+      </button>
+    `);
+  }
+
+  grid.innerHTML = blocks.join("") || `<p class="empty">No ${durationHours}-hour slots fit in operating hours.</p>`;
+}
+
+function updateBill() {
+  if (!activeVenue) return;
+  const count = frozenHours.length;
+  const pitchCost = count * durationHours * activeVenue.price;
+  const equipCost = $("equipmentToggle").checked ? EQUIPMENT_COST : 0;
+  const total = pitchCost + equipCost;
+
+  $("billSlotCount").textContent = String(count);
+  $("billSlotPlural").textContent = count === 1 ? "" : "s";
+  $("billPitchCost").textContent = `₹${pitchCost}`;
+  $("billEquipCost").textContent = `₹${equipCost}`;
+  $("billTotal").textContent = `₹${total}`;
+
+  const payBtn = $("payNowBtn");
+  payBtn.disabled = count === 0;
+  payBtn.textContent = count > 0 ? `Pay ₹${total} & Confirm` : "Pay & Confirm";
+}
+
+$("bookingDate").addEventListener("change", () => {
+  clearFreezeState();
+  renderSlots();
+  updateBill();
+});
+
+$("durMinus").addEventListener("click", () => {
+  if (durationHours <= 1) return;
+  durationHours -= 1;
+  $("durValue").textContent = `${durationHours} hr`;
+  clearFreezeState();
+  renderSlots();
+  updateBill();
+});
+
+$("durPlus").addEventListener("click", () => {
+  if (!activeVenue) return;
+  const maxSpan = Math.min(4, activeVenue.closeHour - activeVenue.openHour);
+  if (durationHours >= maxSpan) return;
+  durationHours += 1;
+  $("durValue").textContent = `${durationHours} hr`;
+  clearFreezeState();
+  renderSlots();
+  updateBill();
+});
+
+$("equipmentToggle").addEventListener("change", () => {
+  $("equipmentDetails").classList.toggle("hidden", !$("equipmentToggle").checked);
+  updateBill();
+});
+
+$("slotsGrid").addEventListener("click", (e) => {
+  const btn = e.target.closest(".slot-btn");
+  if (!btn || btn.disabled) return;
+  const hour = Number(btn.dataset.slotHour);
+  const status = btn.dataset.slotStatus;
+
+  if (status === "selected") {
+    frozenHours = frozenHours.filter((h) => h !== hour);
+    if (frozenHours.length === 0) clearFreezeState();
+    renderSlots();
+    updateBill();
+    return;
+  }
+
+  pendingConfirmHour = hour;
+  $("freezeConfirmText").textContent = `Do you want to book ${formatHour(hour)} – ${formatHour(hour + durationHours)} at ${activeVenue.name} so we can freeze it for 10 minutes?`;
+  $("freezeConfirmModal").showModal();
+});
+
+$("cancelFreezeBtn").addEventListener("click", () => {
+  pendingConfirmHour = null;
+  $("freezeConfirmModal").close();
+});
+
+$("confirmFreezeBtn").addEventListener("click", () => {
+  if (pendingConfirmHour === null) return;
+  if (!frozenHours.includes(pendingConfirmHour)) frozenHours.push(pendingConfirmHour);
+  pendingConfirmHour = null;
+  $("freezeConfirmModal").close();
+  startFreezeTimer();
+  renderSlots();
+  updateBill();
+});
+
+$("clearFrozenBtn").addEventListener("click", () => {
+  clearFreezeState();
+  renderSlots();
+  updateBill();
+});
+
+$("payNowBtn").addEventListener("click", () => {
+  if (!activeVenue || frozenHours.length === 0) return;
+  const payBtn = $("payNowBtn");
+  const method = $("paymentMethod").value;
+  payBtn.disabled = true;
+  payBtn.textContent = `Processing ${method}...`;
+
+  setTimeout(() => {
+    const dateStr = $("bookingDate").value || todayStr();
+    if (!activeVenue.bookedByDate[dateStr]) activeVenue.bookedByDate[dateStr] = [];
+
+    frozenHours.forEach((startH) => {
+      for (let h = startH; h < startH + durationHours; h++) {
+        if (!activeVenue.bookedByDate[dateStr].includes(h)) activeVenue.bookedByDate[dateStr].push(h);
+      }
+    });
+
+    const totalText = $("billTotal").textContent;
+    clearFreezeState();
+    renderSlots();
+    updateBill();
+    showToast(`Payment successful (${method})! Confirmed ${totalText} at ${activeVenue.name}.`);
+  }, 900);
+});
+
+["search", "type", "slot"].forEach((id) => $(id).addEventListener("input", renderList));
+renderList();

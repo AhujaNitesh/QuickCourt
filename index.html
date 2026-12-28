@@ -11,12 +11,9 @@
 body{background:var(--bg);color:var(--ink);font:400 15px/1.6 Manrope,system-ui,sans-serif;position:relative;overflow-x:hidden}
 h1,h2,h3,.logo{font-family:'Big Shoulders Display',Impact,sans-serif;line-height:.95}
 
-/* ===== AURA BACKDROP & CURSOR GLOW ===== */
-body::before,body::after{content:"";position:fixed;pointer-events:none;z-index:0;border-radius:50%}
-body::before{inset:-20%;background:radial-gradient(circle at 22% 28%,rgba(139,108,255,.22),transparent 36%),radial-gradient(circle at 78% 32%,rgba(76,201,240,.18),transparent 38%),radial-gradient(circle at 55% 78%,rgba(52,211,153,.14),transparent 38%);animation:drift 14s ease-in-out infinite alternate}
-body::after{width:420px;height:420px;left:-210px;top:-210px;background:radial-gradient(circle,rgba(139,108,255,.24),transparent 65%);translate:var(--cx,-999px) var(--cy,-999px)}
+/* ===== AURA BACKDROP ===== */
+body::before{content:"";position:fixed;pointer-events:none;z-index:0;border-radius:50%;inset:-20%;background:radial-gradient(circle at 22% 28%,rgba(139,108,255,.22),transparent 36%),radial-gradient(circle at 78% 32%,rgba(76,201,240,.18),transparent 38%),radial-gradient(circle at 55% 78%,rgba(52,211,153,.14),transparent 38%);animation:drift 14s ease-in-out infinite alternate}
 :root[data-theme=light] body::before{background:radial-gradient(circle at 22% 28%,rgba(139,108,255,.32),transparent 38%),radial-gradient(circle at 78% 32%,rgba(76,201,240,.34),transparent 40%),radial-gradient(circle at 55% 78%,rgba(94,230,168,.26),transparent 40%)}
-:root[data-theme=light] body::after{background:radial-gradient(circle,rgba(108,140,255,.22),transparent 65%)}
 @keyframes drift{to{transform:translate(6%,-5%) rotate(12deg) scale(1.1)}}
 @keyframes spin{to{--a:360deg}}
 @keyframes flow{to{background-position:300% 0}}
@@ -58,10 +55,10 @@ section p{color:var(--dim)}
 .sec-head .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd;background:rgba(99,102,241,.16);border:1px solid rgba(129,140,248,.35);padding:4px 10px;border-radius:999px;margin-bottom:12px;animation:pulse 2.4s infinite}
 .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 
-.card,.role-box{position:relative;background:var(--panel);background-image:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),rgba(139,108,255,.18),transparent 70%);border:1px solid var(--line);border-radius:14px;padding:24px;transition:transform .25s ease,box-shadow .3s ease,border-color .25s ease;transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ly,0px))}
+.card,.role-box{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;transition:box-shadow .3s ease,border-color .25s ease}
 .card::before,.role-box::before{content:"";position:absolute;inset:-1px;padding:2px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--a),var(--aura));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.22;transition:opacity .3s ease;animation:spin 5s linear infinite}
 .card:hover::before,.role-box:hover::before{opacity:.95}
-.card:hover,.role-box:hover{--ly:-5px;border-color:rgba(139,108,255,.55);box-shadow:0 14px 34px rgba(108,140,255,.28),0 0 0 4px rgba(76,201,240,.1)}
+.card:hover,.role-box:hover{border-color:rgba(139,108,255,.55);box-shadow:0 14px 34px rgba(108,140,255,.28),0 0 0 4px rgba(76,201,240,.1)}
 .card p{font-size:14px}
 
 .contact-band{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
@@ -80,7 +77,6 @@ section p{color:var(--dim)}
 :root[data-theme=light] button:hover,:root[data-theme=light] .btn-link:hover{border-color:#4f46e5;box-shadow:0 0 0 2px rgba(79,70,229,.22),0 0 20px rgba(2,132,199,.25)}
 :root[data-theme=light] button[aria-pressed=true]{background:linear-gradient(110deg,#312e81,#4338ca,#0369a1,#312e81);background-size:300% 100%;color:#ffffff;border-color:#3730a3}
 :root[data-theme=light] .btn-accent{background:linear-gradient(110deg,#3730a3,#1d4ed8,#0284c7,#3730a3);background-size:300% 100%;color:#ffffff;border-color:#312e81}
-:root[data-theme=light] .card,:root[data-theme=light] .role-box{background-image:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),rgba(79,70,229,.12),transparent 70%)}
 
 #theme{font-size:22px;line-height:1;width:46px;height:46px;border-radius:50%;padding:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}.ripple,.spark{display:none}}
@@ -296,41 +292,10 @@ const rr=d*Math.max(1,1.35/cam.aspect);cam.position.set(look.x+rr*Math.sin(e)*Ma
 S.fog.near=rr+35;S.fog.far=rr+210;R.render(S,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
-/* ===== AURA INTERACTIONS (SPOTLIGHT, TILT, MAGNETIC BUTTONS, RIPPLE & SPARKS) ===== */
+/* ===== AURA INTERACTIONS (RIPPLE) ===== */
 (() => {
   if (still) return;
-  const CARDS = ".card, .role-box";
   const BTNS = "button, .btn-link";
-
-  document.addEventListener("pointermove", e => {
-    document.body.style.setProperty("--cx", e.clientX + "px");
-    document.body.style.setProperty("--cy", e.clientY + "px");
-    if (e.pointerType !== "mouse") return;
-
-    const card = e.target.closest(CARDS);
-    if (card) {
-      const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      card.style.setProperty("--mx", x + "px");
-      card.style.setProperty("--my", y + "px");
-      card.style.setProperty("--rx", (0.5 - y / r.height) * 5 + "deg");
-      card.style.setProperty("--ry", (x / r.width - 0.5) * 5 + "deg");
-    }
-
-    const btn = e.target.closest(BTNS);
-    if (btn && !btn.closest(".dock")) {
-      const r = btn.getBoundingClientRect();
-      btn.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.1}px ${(e.clientY - r.top - r.height / 2) * 0.16}px`;
-    }
-  });
-
-  document.addEventListener("pointerout", e => {
-    const el = e.target.closest(`${CARDS}, ${BTNS}`);
-    if (!el || el.contains(e.relatedTarget)) return;
-    el.style.translate = "";
-    el.style.removeProperty("--rx");
-    el.style.removeProperty("--ry");
-  });
 
   document.addEventListener("click", e => {
     const btn = e.target.closest(BTNS);
@@ -344,18 +309,6 @@ requestAnimationFrame(frame);
     wave.style.top = (y - r.top) + "px";
     btn.appendChild(wave);
     setTimeout(() => wave.remove(), 700);
-
-    const colors = ["#8b6cff", "#4cc9f0", "#5ee6a8", "#6c8cff", "#ff6fb5"];
-    for (let i = 0; i < 12; i++) {
-      const s = document.createElement("i"), ang = (i / 12) * Math.PI * 2;
-      s.className = "spark";
-      s.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % 5]};box-shadow:0 0 8px ${colors[i % 5]}`;
-      document.body.appendChild(s);
-      s.animate(
-        [{ transform: "none", opacity: 1 }, { transform: `translate(${Math.cos(ang) * 44}px, ${Math.sin(ang) * 44}px) scale(0)`, opacity: 0 }],
-        { duration: 600, easing: "ease-out" }
-      ).onfinish = () => s.remove();
-    }
   }, true);
 })();
 </script></body></html>
