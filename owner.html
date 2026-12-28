@@ -1,787 +1,531 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickCourt — Owner Workspace</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --ink: #1a1d21;
-      --muted: #5f6672;
-      --line: rgba(26, 29, 33, 0.1);
-      --white: #ffffff;
-      --lavender: #b9a7ff;
-      --lavender-soft: #eee9ff;
-      --green: #0f6b3e;
-      --green-soft: #e6f4ec;
-      --blue: #1d4ed8;
-      --blue-soft: #eff6ff;
-      --danger: #b42318;
-      --danger-soft: #fef3f2;
-      --amber: #b54708;
-      --amber-soft: #fffaeb;
-      --shadow-pill: 0 8px 24px rgba(20, 24, 38, 0.08);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; min-height: 100vh; }
-
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 14% 16%, rgba(255, 224, 196, 0.78), transparent 48%),
-        radial-gradient(circle at 86% 24%, rgba(196, 226, 255, 0.82), transparent 52%),
-        radial-gradient(circle at 50% 60%, rgba(235, 225, 255, 0.55), transparent 55%),
-        #fbfbfd;
-      background-attachment: fixed;
-    }
-
-    .frame {
-      width: 100%;
-      min-height: 100vh;
-      padding: 20px clamp(20px, 4vw, 56px) 40px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Floating Pill Navbar */
-    .pill-nav-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 36px;
-      position: sticky;
-      top: 16px;
-      z-index: 30;
-    }
-
-    .pill-nav {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      padding: 6px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(26, 29, 33, 0.08);
-      box-shadow: var(--shadow-pill);
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .nav-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--green);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-right: 4px;
-    }
-
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 500;
-      padding: 8px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .nav-btn:hover { color: var(--ink); background: rgba(26, 29, 33, 0.05); }
-    .nav-btn.active { background: var(--ink); color: #fff; }
-
-    /* Views */
-    .view { display: none; flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; animation: fadeIn 0.22s ease; }
-    .view.active { display: flex; flex-direction: column; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* Hero */
-    .hero { text-align: center; padding: 28px 16px 38px; max-width: 820px; margin: 0 auto; }
-    .hero h1 { font-family: "Instrument Serif", Georgia, serif; font-size: clamp(2.8rem, 6vw, 4.9rem); font-weight: 400; line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 18px; }
-    .highlight-box { display: inline-block; background: var(--lavender); border: 2px solid var(--ink); border-radius: 8px; padding: 0 18px 4px; transform: rotate(-1.2deg); box-shadow: 4px 4px 0 var(--ink); margin: 0 6px; }
-    .hero p { font-size: 1.02rem; line-height: 1.6; color: var(--muted); max-width: 580px; margin: 0 auto 26px; }
-    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-
-    /* Containers */
-    .inner-canvas { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 24px; box-shadow: 0 6px 24px rgba(20, 24, 38, 0.04); width: 100%; }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .stat-card { background: #f8f9fc; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-    .stat-label { font-size: 0.76rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
-    .stat-value { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
-
-    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-    .section-head h2 { font-family: "Instrument Serif", Georgia, serif; font-size: 2.4rem; font-weight: 400; line-height: 1.1; }
-    .section-head p { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
-
-    /* Buttons */
-    .btn { font-family: inherit; font-size: 0.88rem; font-weight: 600; padding: 10px 18px; border-radius: 999px; border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease; }
-    .btn-dark { background: var(--ink); color: #fff; }
-    .btn-dark:hover { background: #2f343c; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-green:hover { background: #0b5330; }
-    .btn-outline { background: #fff; color: var(--ink); border-color: var(--line); }
-    .btn-outline:hover { background: #f4f5f7; }
-
-    /* Tags */
-    .pill-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .tag-live { background: var(--green-soft); color: var(--green); }
-    .tag-review { background: var(--amber-soft); color: var(--amber); }
-    .tag-rejected { background: var(--danger-soft); color: var(--danger); }
-    .tag-admin { background: var(--lavender-soft); color: #432c9e; }
-
-    /* Layout Grids */
-    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
-    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .venue-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-    .venue-card h3 { font-size: 1.12rem; font-weight: 700; }
-    .venue-meta { font-size: 0.85rem; color: var(--muted); }
-    .specs-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.84rem; background: #f8f9fc; padding: 10px 12px; border-radius: 10px; }
-
-    /* Slot Availability Grid */
-    .slot-toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px; }
-    .slot-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
-    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-
-    .slot-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 10px;
-    }
-
-    .slot-tile {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 10px;
-      text-align: center;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-      background: var(--green-soft);
-      color: var(--green);
-      border-color: #b7e2c9;
-    }
-
-    .slot-tile:hover:not(.booked) { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
-    .slot-tile span { display: block; font-size: 0.72rem; font-weight: 500; margin-top: 3px; opacity: 0.85; }
-    .slot-tile.blocked { background: var(--amber-soft); color: var(--amber); border-color: #f5d090; }
-    .slot-tile.booked { background: var(--blue-soft); color: var(--blue); border-color: #bfdbfe; cursor: not-allowed; }
-
-    /* Forms */
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
-    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 0.9rem; background: #fff; outline: none; }
-    input:focus, select:focus { border-color: var(--ink); }
-
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 13px 12px; border-bottom: 1px solid var(--line); }
-    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
-
-    .plan-banner {
-      background: linear-gradient(135deg, #14261c, #0f6b3e);
-      color: #fff;
-      border-radius: 18px;
-      padding: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    /* Confirmation Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 24, 38, 0.35);
-      backdrop-filter: blur(4px);
-      display: none;
-      place-items: center;
-      z-index: 100;
-      padding: 16px;
-    }
-    .modal-backdrop.show { display: grid; }
-    .modal-card {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 24px;
-      max-width: 400px;
-      width: 100%;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
-      text-align: center;
-    }
-    .modal-card h3 { font-size: 1.2rem; margin-bottom: 8px; }
-    .modal-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
-    .modal-actions { display: flex; gap: 10px; justify-content: center; }
-
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: var(--ink);
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 60;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    @media (max-width: 860px) {
-      .stats-grid, .two-col, .cards-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QuickCourt — Owner Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1d21;--muted:#5f6672;--line:rgba(26,29,33,.1);--white:#fff;--lavender:#b9a7ff;--lavender-soft:#eee9ff;--green:#0f6b3e;--green-soft:#e6f4ec;--blue:#1d4ed8;--blue-soft:#eff6ff;--danger:#b42318;--danger-soft:#fef3f2;--amber:#b54708;--amber-soft:#fffaeb;--shadow-pill:0 8px 24px rgba(20,24,38,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100vh}
+body{font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:radial-gradient(circle at 14% 16%,rgba(255,224,196,.78),transparent 48%),radial-gradient(circle at 86% 24%,rgba(196,226,255,.82),transparent 52%),radial-gradient(circle at 50% 60%,rgba(235,225,255,.55),transparent 55%),#fbfbfd;background-attachment:fixed}
+.frame{width:100%;min-height:100vh;padding:20px clamp(20px,4vw,56px) 40px;display:flex;flex-direction:column}
+.pill-nav-wrap{display:flex;justify-content:center;margin-bottom:36px;position:sticky;top:16px;z-index:30}
+.pill-nav{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);padding:6px 8px;border-radius:999px;border:1px solid rgba(26,29,33,.08);box-shadow:var(--shadow-pill);flex-wrap:wrap;justify-content:center}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:.95rem;font-weight:700;margin-right:4px}
+.nav-btn{border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:.9rem;font-weight:500;padding:8px 16px;border-radius:999px;cursor:pointer}
+.nav-btn:hover{color:var(--ink);background:rgba(26,29,33,.05)}
+.nav-btn.active{background:var(--ink);color:#fff}
+.view{display:none;flex:1;width:100%;max-width:1280px;margin:0 auto;animation:fadeIn .22s ease}
+.view.active{display:flex;flex-direction:column}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.hero{text-align:center;padding:28px 16px 38px;max-width:820px;margin:0 auto}
+.hero h1{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(2.8rem,6vw,4.9rem);font-weight:400;line-height:1.08;letter-spacing:-.02em;margin-bottom:18px}
+.highlight-box{display:inline-block;background:var(--lavender);border:2px solid var(--ink);border-radius:8px;padding:0 18px 4px;transform:rotate(-1.2deg);box-shadow:4px 4px 0 var(--ink);margin:0 6px}
+.hero p{font-size:1.02rem;line-height:1.6;color:var(--muted);max-width:580px;margin:0 auto 26px}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.inner-canvas{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 6px 24px rgba(20,24,38,.04);width:100%}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat-card{background:#f8f9fc;border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat-label{font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.stat-value{font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.section-head h2{font-family:"Instrument Serif",Georgia,serif;font-size:2.4rem;font-weight:400;line-height:1.1}
+.section-head p{color:var(--muted);font-size:.94rem;margin-top:4px}
+.btn{font-family:inherit;font-size:.88rem;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid transparent;cursor:pointer}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#2f343c}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#0b5330}
+.btn-outline{background:#fff;color:var(--ink);border-color:var(--line)}.btn-outline:hover{background:#f4f5f7}
+.pill-tag{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.tag-live{background:var(--green-soft);color:var(--green)}.tag-review{background:var(--amber-soft);color:var(--amber)}.tag-rejected{background:var(--danger-soft);color:var(--danger)}.tag-admin{background:var(--lavender-soft);color:#432c9e}
+.two-col{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
+.cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.venue-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.venue-card h3{font-size:1.12rem;font-weight:700}
+.venue-meta{font-size:.85rem;color:var(--muted)}
+.specs-row{display:flex;gap:14px;flex-wrap:wrap;font-size:.84rem;background:#f8f9fc;padding:10px 12px;border-radius:10px}
+.slot-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.slot-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-bottom:14px}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.slot-tile{border:1px solid #b7e2c9;border-radius:12px;padding:12px 10px;text-align:center;font-size:.84rem;font-weight:600;cursor:pointer;background:var(--green-soft);color:var(--green)}
+.slot-tile span{display:block;font-size:.72rem;font-weight:500;margin-top:3px;opacity:.85}
+.slot-tile.blocked{background:var(--amber-soft);color:var(--amber);border-color:#f5d090}
+.slot-tile.booked{background:var(--blue-soft);color:var(--blue);border-color:#bfdbfe;cursor:not-allowed}
+.form-group{margin-bottom:12px}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--ink);margin-bottom:5px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:.9rem;background:#fff;outline:none}
+input:focus,select:focus{border-color:var(--ink)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line)}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.plan-banner{background:linear-gradient(135deg,#14261c,#0f6b3e);color:#fff;border-radius:18px;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,24,38,.35);backdrop-filter:blur(4px);display:none;place-items:center;z-index:100;padding:16px}
+.modal-backdrop.show{display:grid}
+.modal-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.16);text-align:center}
+.modal-card h3{font-size:1.2rem;margin-bottom:8px}
+.modal-card p{font-size:.9rem;color:var(--muted);line-height:1.5;margin-bottom:20px}
+.modal-actions{display:flex;gap:10px;justify-content:center}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:.88rem;box-shadow:0 10px 28px rgba(0,0,0,.2);opacity:0;transform:translateY(10px);pointer-events:none;z-index:60}
+.toast.show{opacity:1;transform:translateY(0)}
+@media (max-width:860px){.stats-grid,.two-col,.cards-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-  <div class="frame">
-    <!-- Floating Pill Navbar -->
-    <div class="pill-nav-wrap">
-      <nav class="pill-nav" aria-label="Owner navigation">
-        <div class="nav-avatar" title="QuickCourt Owner">◆</div>
-        <button class="nav-btn active" data-view="overview">Overview</button>
-        <button class="nav-btn" data-view="facilities">Facilities</button>
-        <button class="nav-btn" data-view="bookings">Bookings</button>
-        <button class="nav-btn" data-view="billing">Billing</button>
-      </nav>
-    </div>
+<div class="frame">
+<div class="pill-nav-wrap"><nav class="pill-nav" aria-label="Owner navigation">
+<div class="nav-avatar" title="QuickCourt Owner">◆</div>
+<button class="nav-btn active" data-view="overview">Overview</button>
+<button class="nav-btn" data-view="facilities">Facilities</button>
+<button class="nav-btn" data-view="bookings">Bookings</button>
+<button class="nav-btn" data-view="billing">Billing</button>
+</nav></div>
+<section class="view active" id="view-overview">
+<div class="hero">
+<h1>Run <span class="highlight-box">Courts</span><br />without the chaos</h1>
+<p>Manage your grounds, control hourly slot availability, verify player QR tickets at the gate, and submit new venues directly to QuickCourt Admin for approval.</p>
+<div class="hero-actions">
+<button class="btn btn-dark" onclick="switchView('facilities')">Manage slots & venues</button>
+<button class="btn btn-outline" onclick="switchView('bookings')">Verify QR ticket</button>
+</div></div>
+<div class="inner-canvas" style="margin-top:auto;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+<span style="font-size:0.85rem; font-weight:600; color:var(--muted);">OWNER WORKSPACE SNAPSHOT</span>
+<span class="pill-tag tag-live">Monthly Plan Active · ₹500/mo · Renews 15 Feb 2027</span>
+</div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-label">Live Venues</div><div class="stat-value" id="ov-live">0</div></div>
+<div class="stat-card"><div class="stat-label">In Admin Review</div><div class="stat-value" id="ov-pending">0</div></div>
+<div class="stat-card"><div class="stat-label">Active Bookings</div><div class="stat-value" id="ov-bookings">0</div></div>
+<div class="stat-card"><div class="stat-label">Booking Earnings</div><div class="stat-value" id="ov-earnings">₹0</div></div>
+</div></div>
+</section>
+<section class="view" id="view-facilities">
+<div class="section-head"><div><h2>My Facilities & Slots</h2><p>View live venue status, click hourly slots to block or reopen them, and submit new venues.</p></div></div>
+<div class="two-col">
+<div style="display:flex; flex-direction:column; gap:18px;">
+<div class="inner-canvas">
+<h3 style="font-size:1.15rem; margin-bottom:4px;">Live slot availability</h3>
+<p class="venue-meta" style="margin-bottom:14px;">Click any <strong>Available</strong> slot to block it for maintenance, or click a <strong>Blocked</strong> slot to reopen it.</p>
+<div class="slot-toolbar">
+<div style="flex:1; min-width:180px;"><label for="slot-venue-select">Select venue</label><select id="slot-venue-select"></select></div>
+<div style="min-width:165px;"><label for="slot-date-select">Select date</label><input type="date" id="slot-date-select" /></div>
+</div>
+<div class="slot-legend">
+<span><i class="legend-dot" style="background:var(--green);"></i>Available (<span id="cnt-avail">0</span>)</span>
+<span><i class="legend-dot" style="background:var(--blue);"></i>Booked (<span id="cnt-booked">0</span>)</span>
+<span><i class="legend-dot" style="background:var(--amber);"></i>Blocked (<span id="cnt-blocked">0</span>)</span>
+</div>
+<div class="slot-grid" id="slot-grid"></div>
+</div>
+<div class="cards-grid" id="owner-venues-grid"></div>
+</div>
+<div class="inner-canvas">
+<h3 style="font-size:1.1rem; margin-bottom:4px;">Submit a new venue</h3>
+<p class="venue-meta" style="margin-bottom:14px;">Goes straight into the Admin Requests tab for approval.</p>
+<form id="submit-venue-form">
+<div class="form-group"><label for="v-name">Venue name</label><input id="v-name" type="text" placeholder="e.g. Emerald Turf Park" required /></div>
+<div class="form-group"><label for="v-loc">Location</label><input id="v-loc" type="text" placeholder="e.g. Kalyan West, Maharashtra" required /></div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+<div class="form-group"><label for="v-sport">Sport</label><select id="v-sport"><option>Turf football</option><option>Badminton</option><option>Table tennis</option><option>Box cricket</option></select></div>
+<div class="form-group"><label for="v-courts">Courts / Turfs</label><input id="v-courts" type="text" placeholder="e.g. 2 turfs" required /></div>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+<div class="form-group"><label for="v-rate">Hourly price</label><input id="v-rate" type="text" placeholder="e.g. ₹500/hr" required /></div>
+<div class="form-group"><label for="v-hours">Operating hours</label><input id="v-hours" type="text" placeholder="6:00 AM – 11:00 PM" required /></div>
+</div>
+<button type="submit" class="btn btn-green" style="width:100%;">Submit for admin review</button>
+</form>
+</div>
+</div>
+</section>
+<section class="view" id="view-bookings">
+<div class="section-head"><div><h2>Incoming Bookings</h2><p>Verify player QR ticket codes at the entrance and track confirmed slots.</p></div></div>
+<div class="inner-canvas" style="margin-bottom:18px; display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+<div style="flex:1; min-width:220px;"><label for="qr-input">Verify QR Ticket Code at Gate</label><input id="qr-input" type="text" placeholder="Enter booking ID (e.g. QC-1042)" /></div>
+<button class="btn btn-green" id="verify-qr-btn">Check in player</button>
+</div>
+<div class="inner-canvas"><div class="table-wrap"><table>
+<thead><tr><th>Ticket ID</th><th>Venue / Court</th><th>Date & Time</th><th>Amount</th><th>Status</th></tr></thead>
+<tbody id="bookings-tbody"></tbody>
+</table></div></div>
+</section>
+<section class="view" id="view-billing">
+<div class="section-head"><div><h2>Billing & Payouts</h2><p>Manage your ₹500/month owner membership and view incoming booking settlements.</p></div></div>
+<div class="plan-banner">
+<div>
+<div style="font-size:0.76rem; text-transform:uppercase; letter-spacing:0.08em; opacity:0.8; margin-bottom:4px;">Monthly Owner Plan</div>
+<div style="font-size:1.75rem; font-weight:700;">₹500 / month</div>
+<div style="font-size:0.88rem; opacity:0.88; margin-top:4px;" id="plan-status-text">Status: Active · Next billing date: 15 Feb 2027</div>
+</div>
+<button class="btn" style="background:#fff; color:#14261c;" id="pay-plan-btn">Simulate renewal ₹500</button>
+</div>
+<div class="inner-canvas">
+<h3 style="font-size:1.1rem; margin-bottom:14px;">Payout & billing history</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Txn ID</th><th>Type</th><th>Description</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+<tbody id="billing-tbody"></tbody>
+</table></div>
+</div>
+</section>
+</div>
+<div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+<div class="modal-card">
+<h3 id="confirm-title">Confirm change</h3>
+<p id="confirm-msg"></p>
+<div class="modal-actions">
+<button class="btn btn-outline" id="confirm-cancel-btn">Cancel</button>
+<button class="btn btn-dark" id="confirm-ok-btn">Confirm</button>
+</div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const VENUE_STORAGE_KEY = "quickcourt_nuance_admin_v1";
+const BOOKING_STORAGE_KEY = "quickcourt_owner_bookings_v1";
+const SLOT_BLOCK_KEY = "quickcourt_owner_slot_blocks_v1";
+const TIME_SLOTS = ["6:00–7:00 AM","7:00–8:00 AM","8:00–9:00 AM","9:00–10:00 AM","10:00–11:00 AM","4:00–5:00 PM","5:00–6:00 PM","6:00–7:00 PM","7:00–8:00 PM","8:00–9:00 PM","9:00–10:00 PM","10:00–11:00 PM"];
+const DEFAULT_BOOKED_SLOTS = { "Urban Sports Arena|2027-01-16": ["5:00–6:00 PM","6:00–7:00 PM","7:00–8:00 PM"] };
+const DEFAULT_VENUES = [
+ {id:"QC-V101",name:"Riverside Sports Hub",location:"Kalyan East, Maharashtra",sport:"Badminton",courts:"2 badminton courts",rate:"₹350/hr",hours:"7:00 AM – 10:00 PM",submitted:"15 Jan 2027",status:"pending",note:""},
+ {id:"QC-V098",name:"Urban Sports Arena",location:"Kalyan West, Maharashtra",sport:"Turf football",courts:"2 5-a-side turfs",rate:"₹500/hr",hours:"6:00 AM – 11:00 PM",submitted:"10 Jan 2027",status:"approved",note:"Floodlights and parking verified."}
+];
+const DEFAULT_BOOKINGS = [
+ {id:"QC-1042",venue:"Urban Sports Arena · Turf 1",slot:"Sat, 16 Jan · 6:00–8:00 PM",amount:1000,status:"Confirmed"},
+ {id:"QC-1045",venue:"Urban Sports Arena · Turf 2",slot:"Sun, 17 Jan · 7:00–8:00 PM",amount:500,status:"Confirmed"},
+ {id:"QC-1048",venue:"Urban Sports Arena · Turf 1",slot:"Sun, 17 Jan · 8:00–10:00 PM",amount:1000,status:"Checked in"}
+];
+const BILLING_ROWS = [
+ {id:"TXN-401",type:"Plan Fee",desc:"Urban Sports Arena — Monthly Owner Plan",date:"15 Jan 2027",amount:"−₹500",status:"Paid"},
+ {id:"TXN-403",type:"Payout",desc:"Urban Sports Arena — Booking QC-1042 (2 hr)",date:"16 Jan 2027",amount:"+₹1,000",status:"Paid"},
+ {id:"TXN-406",type:"Payout",desc:"Urban Sports Arena — Booking QC-1048 (2 hr)",date:"17 Jan 2027",amount:"+₹1,000",status:"Pending"}
+];
+const $ = id => document.getElementById(id);
+function loadJSON(key, fallback) {
+  try { const raw = localStorage.getItem(key); if (raw) return JSON.parse(raw); } catch (e) {}
+  return structuredClone(fallback);
+}
+function saveJSON(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+let venues = loadJSON(VENUE_STORAGE_KEY, DEFAULT_VENUES);
+let bookings = loadJSON(BOOKING_STORAGE_KEY, DEFAULT_BOOKINGS);
+let blockedMap = loadJSON(SLOT_BLOCK_KEY, { "Urban Sports Arena|2027-01-16": ["8:00–9:00 PM"] });
+const slotVenueSelect = $("slot-venue-select");
+const slotDateSelect = $("slot-date-select");
+slotDateSelect.value = "2027-01-16";
 
-    <!-- 1. OVERVIEW -->
-    <section class="view active" id="view-overview">
-      <div class="hero">
-        <h1>
-          Run <span class="highlight-box">Courts</span><br />
-          without the chaos
-        </h1>
-        <p>
-          Manage your grounds, control hourly slot availability, verify player QR tickets at the gate,
-          and submit new venues directly to QuickCourt Admin for approval.
-        </p>
-        <div class="hero-actions">
-          <button class="btn btn-dark" onclick="switchView('facilities')">Manage slots & venues</button>
-          <button class="btn btn-outline" onclick="switchView('bookings')">Verify QR ticket</button>
-        </div>
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function switchView(name) {
+  venues = loadJSON(VENUE_STORAGE_KEY, venues);
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${name}`));
+  renderAll();
+}
+document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+function renderOverview() {
+  $("ov-live").textContent = venues.filter(v => v.status === "approved").length;
+  $("ov-pending").textContent = venues.filter(v => v.status === "pending").length;
+  $("ov-bookings").textContent = bookings.length;
+  $("ov-earnings").textContent = `₹${bookings.reduce((s, b) => s + b.amount, 0).toLocaleString("en-IN")}`;
+}
+function renderSlotGrid() {
+  const key = `${slotVenueSelect.value}|${slotDateSelect.value}`;
+  const booked = DEFAULT_BOOKED_SLOTS[key] || [];
+  const blocked = blockedMap[key] || [];
+  let a = 0, b = 0, c = 0;
+  $("slot-grid").innerHTML = TIME_SLOTS.map(slot => {
+    if (booked.includes(slot)) { b++; return `<div class="slot-tile booked">${slot}<span>Booked</span></div>`; }
+    if (blocked.includes(slot)) { c++; return `<button type="button" class="slot-tile blocked" data-slot="${slot}">${slot}<span>Blocked · Click to open</span></button>`; }
+    a++;
+    return `<button type="button" class="slot-tile" data-slot="${slot}">${slot}<span>Available · Click to block</span></button>`;
+  }).join("");
+  $("cnt-avail").textContent = a;
+  $("cnt-booked").textContent = b;
+  $("cnt-blocked").textContent = c;
+}
+let pendingSlotAction = null;
+const confirmModal = $("confirm-modal");
+const confirmOkBtn = $("confirm-ok-btn");
+$("slot-grid").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-slot]");
+  if (!btn) return;
+  const slot = btn.dataset.slot, venue = slotVenueSelect.value, date = slotDateSelect.value;
+  const key = `${venue}|${date}`;
+  const list = blockedMap[key] ? [...blockedMap[key]] : [];
+  const isBlocked = list.includes(slot);
+  pendingSlotAction = { slot, key, list, isBlocked };
+  $("confirm-title").textContent = isBlocked ? "Reopen this slot?" : "Block this slot?";
+  $("confirm-msg").textContent = isBlocked ? `Players will be able to book ${slot} at ${venue} on ${date} again.` : `This will hide ${slot} at ${venue} on ${date} from players for maintenance.`;
+  confirmOkBtn.textContent = isBlocked ? "Yes, reopen slot" : "Yes, block slot";
+  confirmOkBtn.className = isBlocked ? "btn btn-green" : "btn btn-dark";
+  confirmModal.classList.add("show");
+});
+function closeModal() { pendingSlotAction = null; confirmModal.classList.remove("show"); }
+confirmOkBtn.addEventListener("click", () => {
+  if (!pendingSlotAction) return;
+  const { slot, key, list, isBlocked } = pendingSlotAction;
+  if (isBlocked) { list.splice(list.indexOf(slot), 1); showToast(`${slot} reopened for players.`); }
+  else { list.push(slot); showToast(`${slot} blocked for maintenance.`); }
+  blockedMap[key] = list;
+  saveJSON(SLOT_BLOCK_KEY, blockedMap);
+  closeModal();
+  renderSlotGrid();
+});
+$("confirm-cancel-btn").addEventListener("click", closeModal);
+confirmModal.addEventListener("click", e => { if (e.target === confirmModal) closeModal(); });
+slotVenueSelect.addEventListener("change", renderSlotGrid);
+slotDateSelect.addEventListener("change", renderSlotGrid);
+function renderFacilities() {
+  const current = slotVenueSelect.value;
+  slotVenueSelect.innerHTML = venues.map(v => `<option value="${v.name}">${v.name}</option>`).join("");
+  if (venues.some(v => v.name === current)) slotVenueSelect.value = current;
+  $("owner-venues-grid").innerHTML = venues.map(v => {
+    const cls = v.status === "approved" ? "tag-live" : v.status === "pending" ? "tag-review" : "tag-rejected";
+    const label = v.status === "approved" ? "Live" : v.status === "pending" ? "In review" : "Rejected";
+    return `
+    <article class="venue-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="pill-tag ${cls}">${label}</span>
+        <span style="font-size:0.78rem; color:var(--muted);">${v.id}</span>
       </div>
+      <h3>${v.name}</h3>
+      <p class="venue-meta">${v.location} &middot; ${v.sport}</p>
+      <div class="specs-row"><span><strong>${v.courts}</strong></span><span><strong>${v.rate}</strong></span><span>${v.hours}</span></div>
+      ${v.note ? `<p class="venue-meta"><strong>Admin note:</strong> ${v.note}</p>` : ""}
+    </article>`;
+  }).join("");
+  renderSlotGrid();
+}
+function renderBookings() {
+  $("bookings-tbody").innerHTML = bookings.map(b => `
+    <tr><td><strong>${b.id}</strong></td><td>${b.venue}</td><td>${b.slot}</td>
+    <td><strong>₹${b.amount.toLocaleString("en-IN")}</strong></td>
+    <td><span class="pill-tag ${b.status === "Checked in" ? "tag-admin" : "tag-live"}">${b.status}</span></td></tr>`).join("");
+}
+function renderBilling() {
+  $("billing-tbody").innerHTML = BILLING_ROWS.map(r => `
+    <tr><td><strong>${r.id}</strong></td>
+    <td><span class="pill-tag ${r.type === "Plan Fee" ? "tag-admin" : "tag-live"}">${r.type}</span></td>
+    <td>${r.desc}</td><td>${r.date}</td><td><strong>${r.amount}</strong></td>
+    <td><span class="pill-tag ${r.status === "Paid" ? "tag-live" : "tag-review"}">${r.status}</span></td></tr>`).join("");
+}
+$("submit-venue-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const val = id => $(id).value.trim();
+  const newVenue = {
+    id: `QC-V${Math.floor(110 + Math.random() * 880)}`,
+    name: val("v-name"), location: val("v-loc"), sport: $("v-sport").value,
+    courts: val("v-courts"), rate: val("v-rate"), hours: val("v-hours"),
+    submitted: "28 Dec 2026", status: "pending", note: ""
+  };
+  venues.unshift(newVenue);
+  saveJSON(VENUE_STORAGE_KEY, venues);
+  e.target.reset();
+  showToast(`${newVenue.name} submitted to Admin Requests!`);
+  renderAll();
+});
+$("verify-qr-btn").addEventListener("click", () => {
+  const code = $("qr-input").value.trim().toUpperCase();
+  const booking = bookings.find(b => b.id === code);
+  if (!booking) { showToast(`Ticket ${code || "(empty)"} not found.`); return; }
+  booking.status = "Checked in";
+  saveJSON(BOOKING_STORAGE_KEY, bookings);
+  $("qr-input").value = "";
+  showToast(`${booking.id} verified and checked in!`);
+  renderBookings();
+});
+$("pay-plan-btn").addEventListener("click", () => {
+  $("plan-status-text").textContent = "Status: Active · Next billing date: 15 Mar 2027";
+  showToast("Simulated ₹500 owner plan renewal complete.");
+});
+function renderAll() { renderOverview(); renderFacilities(); renderBookings(); renderBilling(); }
+renderAll();
+</script>
+<style>
+/* ===== AURA LAYER ===== */
+@property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+:root { --aura: #8b6cff, #4cc9f0, #5ee6a8, #ffb86b, #ff6fb5, #8b6cff; --spring: cubic-bezier(.34,1.56,.64,1); }
 
-      <div class="inner-canvas" style="margin-top:auto;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-          <span style="font-size:0.85rem; font-weight:600; color:var(--muted);">OWNER WORKSPACE SNAPSHOT</span>
-          <span class="pill-tag tag-live">Monthly Plan Active · ₹500/mo · Renews 15 Feb 2027</span>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">Live Venues</div>
-            <div class="stat-value" id="ov-live">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">In Admin Review</div>
-            <div class="stat-value" id="ov-pending">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Active Bookings</div>
-            <div class="stat-value" id="ov-bookings">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Booking Earnings</div>
-            <div class="stat-value" id="ov-earnings">₹0</div>
-          </div>
-        </div>
-      </div>
-    </section>
+/* drifting aurora background + cursor glow */
+body::before, body::after { content:""; position:fixed; pointer-events:none; z-index:-1; border-radius:50%; }
+body::before { inset:-20%; background:radial-gradient(circle at 25% 30%,#b9a7ff66,transparent 32%),radial-gradient(circle at 75% 35%,#7dd3fc55,transparent 32%),radial-gradient(circle at 55% 75%,#f9a8d455,transparent 32%); animation:drift 14s ease-in-out infinite alternate; }
+body::after { width:420px; height:420px; left:-210px; top:-210px; background:radial-gradient(circle,#8b6cff38,transparent 65%); translate:var(--cx,-999px) var(--cy,-999px); }
+@keyframes drift { to { transform:translate(6%,-5%) rotate(12deg) scale(1.1); } }
+@keyframes spin { to { --a:360deg; } }
 
-    <!-- 2. FACILITIES + LIVE SLOT AVAILABILITY -->
-    <section class="view" id="view-facilities">
-      <div class="section-head">
-        <div>
-          <h2>My Facilities & Slots</h2>
-          <p>View live venue status, click hourly slots to block or reopen them, and submit new venues.</p>
-        </div>
-      </div>
+/* rotating aura border */
+.pill-nav,.inner-canvas,.stat-card,.venue-card,.request-card { position:relative; }
+.pill-nav::before,.inner-canvas::before,.stat-card::before,.venue-card::before,.request-card::before {
+  content:""; position:absolute; inset:-1px; padding:2px; border-radius:inherit; pointer-events:none;
+  background:conic-gradient(from var(--a),var(--aura));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+  opacity:.25; transition:opacity .3s; animation:spin 4s linear infinite; }
+.pill-nav::before { opacity:.8; }
+.inner-canvas:hover::before,.stat-card:hover::before,.venue-card:hover::before,.request-card:hover::before { opacity:1; }
 
-      <div class="two-col">
-        <div style="display:flex; flex-direction:column; gap:18px;">
-          <!-- Live Slot Availability Board -->
-          <div class="inner-canvas">
-            <h3 style="font-size:1.15rem; margin-bottom:4px;">Live slot availability</h3>
-            <p class="venue-meta" style="margin-bottom:14px;">Click any <strong>Available</strong> slot to block it for maintenance, or click a <strong>Blocked</strong> slot to reopen it.</p>
+/* cards: spotlight, tilt, glow */
+.stat-card,.venue-card,.request-card { transition:transform .25s ease, box-shadow .3s; transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ly,0px)); }
+.stat-card,.venue-card,.request-card { background-image:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),#8b6cff24,transparent 70%); }
+.stat-card:hover,.venue-card:hover,.request-card:hover { --ly:-5px; box-shadow:0 14px 34px #8b6cff40,0 0 0 4px #4cc9f014; }
+.view.active :is(.stat-card,.venue-card,.request-card,tbody tr,.section-head,.hero>*) { animation:rise .6s var(--spring) backwards; }
+.view.active :is(.stat-card,.venue-card,.request-card)::before { animation:spin 4s linear infinite; }
+:is(.stat-card,.venue-card,.request-card,tbody tr,.hero>*):nth-child(2) { animation-delay:.08s !important; }
+:is(.stat-card,.venue-card,.request-card,tbody tr,.hero>*):nth-child(3) { animation-delay:.16s !important; }
+:is(.stat-card,.venue-card,.request-card,tbody tr):nth-child(n+4) { animation-delay:.24s !important; }
+@keyframes rise { from { opacity:0; translate:0 22px; scale:.96; filter:blur(6px); } }
 
-            <div class="slot-toolbar">
-              <div style="flex:1; min-width:180px;">
-                <label for="slot-venue-select">Select venue</label>
-                <select id="slot-venue-select"></select>
-              </div>
-              <div style="min-width:165px;">
-                <label for="slot-date-select">Select date</label>
-                <input type="date" id="slot-date-select" />
-              </div>
-            </div>
+/* every button */
+.btn,.nav-btn { position:relative; overflow:hidden; isolation:isolate; transition:all .22s var(--spring), translate .15s ease-out; }
+.btn::after,.nav-btn::after { content:""; position:absolute; top:0; bottom:0; left:-80%; width:50%; background:linear-gradient(100deg,transparent,#b9a7ff80,transparent); transform:skewX(-20deg); pointer-events:none; }
+.btn:hover::after,.nav-btn:hover::after { left:130%; transition:left .6s ease; }
+.btn:hover,.nav-btn:hover { scale:1.07; box-shadow:0 0 0 2px #8b6cff66,0 0 22px #8b6cff99,0 0 44px #4cc9f055; }
+.btn-green:hover { box-shadow:0 0 0 2px #5ee6a888,0 0 26px #22c55eaa; }
+.btn-danger:hover { box-shadow:0 0 0 2px #ff6b6b77,0 0 26px #ef444499; }
+.btn:active,.nav-btn:active { scale:.93; }
+:is(.btn,.nav-btn):focus-visible { outline:2px solid #8b6cff; outline-offset:3px; }
+.btn-dark,.nav-btn.active { background:linear-gradient(110deg,#1a1d21,#4b2fb0,#14607a,#1a1d21); background-size:300% 100%; animation:flow 5s linear infinite; color:#fff; }
+.btn-dark:hover,.nav-btn.active:hover { background:linear-gradient(110deg,#1a1d21,#6d46e8,#1786a8,#1a1d21); background-size:300% 100%; color:#fff; }
+@keyframes flow { to { background-position:300% 0; } }
+.ripple { position:absolute; width:12px; height:12px; margin:-6px; border-radius:50%; background:#b9a7ffaa; pointer-events:none; animation:ripple .65s ease-out forwards; }
+@keyframes ripple { to { scale:22; opacity:0; } }
+.spark { position:fixed; width:6px; height:6px; margin:-3px; border-radius:50%; pointer-events:none; z-index:99; }
 
-            <div class="slot-legend">
-              <span><i class="legend-dot" style="background:var(--green);"></i>Available (<span id="cnt-avail">0</span>)</span>
-              <span><i class="legend-dot" style="background:var(--blue);"></i>Booked (<span id="cnt-booked">0</span>)</span>
-              <span><i class="legend-dot" style="background:var(--amber);"></i>Blocked (<span id="cnt-blocked">0</span>)</span>
-            </div>
+/* inputs */
+textarea { transition:box-shadow .3s, border-color .3s, scale .3s var(--spring); }
+textarea:hover { box-shadow:0 0 0 3px #8b6cff2e,0 0 20px #4cc9f044; }
+textarea:focus { border-color:#8b6cff; scale:1.015; animation:breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { box-shadow:0 0 0 3px #8b6cff55,0 0 18px #8b6cff66; } 50% { box-shadow:0 0 0 5px #4cc9f055,0 0 34px #ff6fb566; } }
+label { transition:color .2s, letter-spacing .2s; }
+div:focus-within>label { color:#6d46e8; letter-spacing:.02em; }
+.error-msg.show { animation:shake .4s; }
+@keyframes shake { 20%,60% { translate:-7px; } 40%,80% { translate:7px; } }
 
-            <div class="slot-grid" id="slot-grid"></div>
-          </div>
+/* details */
+.highlight-box { animation:float 3.5s ease-in-out infinite; transition:scale .3s var(--spring); }
+.highlight-box:hover { scale:1.08; }
+@keyframes float { 50% { translate:0 -7px; box-shadow:7px 9px 0 var(--ink),0 0 40px #8b6cff; } }
+.nav-avatar { animation:pulse 2.4s infinite; transition:rotate .6s var(--spring); }
+.nav-avatar:hover { rotate:360deg; }
+.badge,.tag-pending { animation:pulse 1.8s infinite; }
+@keyframes pulse { 0% { box-shadow:0 0 0 0 #8b6cffaa; } 100% { box-shadow:0 0 0 10px #8b6cff00; } }
+.pill-tag,.specs-row span,.section-head h2,.stat-value { transition:translate .2s, scale .25s var(--spring), text-shadow .25s; }
+.pill-tag:hover,.specs-row span:hover { scale:1.1; }
+.specs-row span:hover,.section-head h2:hover,.stat-card:hover .stat-value { text-shadow:0 0 16px #8b6cff99; }
+tbody tr { transition:background .2s, box-shadow .2s; }
+tbody tr:hover { background:linear-gradient(90deg,#b9a7ff33,#4cc9f022,transparent); box-shadow:inset 4px 0 #8b6cff; }
+.toast { transition:all .45s var(--spring); }
+.toast.show { box-shadow:0 0 0 2px #8b6cff,0 0 34px #8b6cffaa; }
 
-          <!-- Venue Cards -->
-          <div class="cards-grid" id="owner-venues-grid"></div>
-        </div>
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } .ripple,.spark { display:none; } }
 
-        <!-- Submit New Venue -->
-        <div class="inner-canvas">
-          <h3 style="font-size:1.1rem; margin-bottom:4px;">Submit a new venue</h3>
-          <p class="venue-meta" style="margin-bottom:14px;">Goes straight into the Admin Requests tab for approval.</p>
-          <form id="submit-venue-form">
-            <div class="form-group">
-              <label for="v-name">Venue name</label>
-              <input id="v-name" type="text" placeholder="e.g. Emerald Turf Park" required />
-            </div>
-            <div class="form-group">
-              <label for="v-loc">Location</label>
-              <input id="v-loc" type="text" placeholder="e.g. Kalyan West, Maharashtra" required />
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div class="form-group">
-                <label for="v-sport">Sport</label>
-                <select id="v-sport">
-                  <option>Turf football</option>
-                  <option>Badminton</option>
-                  <option>Table tennis</option>
-                  <option>Box cricket</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="v-courts">Courts / Turfs</label>
-                <input id="v-courts" type="text" placeholder="e.g. 2 turfs" required />
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div class="form-group">
-                <label for="v-rate">Hourly price</label>
-                <input id="v-rate" type="text" placeholder="e.g. ₹500/hr" required />
-              </div>
-              <div class="form-group">
-                <label for="v-hours">Operating hours</label>
-                <input id="v-hours" type="text" placeholder="6:00 AM – 11:00 PM" required />
-              </div>
-            </div>
-            <button type="submit" class="btn btn-green" style="width:100%;">Submit for admin review</button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. BOOKINGS + QR CHECK-IN -->
-    <section class="view" id="view-bookings">
-      <div class="section-head">
-        <div>
-          <h2>Incoming Bookings</h2>
-          <p>Verify player QR ticket codes at the entrance and track confirmed slots.</p>
-        </div>
-      </div>
-
-      <div class="inner-canvas" style="margin-bottom:18px; display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
-        <div style="flex:1; min-width:220px;">
-          <label for="qr-input">Verify QR Ticket Code at Gate</label>
-          <input id="qr-input" type="text" placeholder="Enter booking ID (e.g. QC-1042)" />
-        </div>
-        <button class="btn btn-green" id="verify-qr-btn">Check in player</button>
-      </div>
-
-      <div class="inner-canvas">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Ticket ID</th>
-                <th>Venue / Court</th>
-                <th>Date & Time</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="bookings-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. BILLING & PAYOUTS -->
-    <section class="view" id="view-billing">
-      <div class="section-head">
-        <div>
-          <h2>Billing & Payouts</h2>
-          <p>Manage your ₹500/month owner membership and view incoming booking settlements.</p>
-        </div>
-      </div>
-
-      <div class="plan-banner">
-        <div>
-          <div style="font-size:0.76rem; text-transform:uppercase; letter-spacing:0.08em; opacity:0.8; margin-bottom:4px;">Monthly Owner Plan</div>
-          <div style="font-size:1.75rem; font-weight:700;">₹500 / month</div>
-          <div style="font-size:0.88rem; opacity:0.88; margin-top:4px;" id="plan-status-text">Status: Active · Next billing date: 15 Feb 2027</div>
-        </div>
-        <button class="btn" style="background:#fff; color:#14261c;" id="pay-plan-btn">Simulate renewal ₹500</button>
-      </div>
-
-      <div class="inner-canvas">
-        <h3 style="font-size:1.1rem; margin-bottom:14px;">Payout & billing history</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Txn ID</th>
-                <th>Type</th>
-                <th>Description</th>
-                <th>Date</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="billing-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- Slot Confirmation Modal -->
-  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3 id="confirm-title">Confirm change</h3>
-      <p id="confirm-msg"></p>
-      <div class="modal-actions">
-        <button class="btn btn-outline" id="confirm-cancel-btn">Cancel</button>
-        <button class="btn btn-dark" id="confirm-ok-btn">Confirm</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
+input,select { transition:box-shadow .3s,border-color .3s,scale .3s var(--spring); }
+input:hover,select:hover { box-shadow:0 0 0 3px #8b6cff2e,0 0 20px #4cc9f044; }
+input:focus,select:focus { border-color:#8b6cff; scale:1.015; animation:breathe 2.4s ease-in-out infinite; }
+.slot-tile { position:relative; overflow:hidden; transition:all .25s var(--spring), translate .15s; }
+.view.active .slot-tile { animation:rise .45s var(--spring) backwards; }
+.slot-tile:hover:not(.booked) { transform:none; scale:1.08; box-shadow:0 0 0 2px #5ee6a8aa,0 0 24px #22c55e99; }
+.slot-tile.blocked:hover { box-shadow:0 0 0 2px #ffb86b,0 0 24px #f59e0b99; }
+.slot-tile.booked:hover { animation:shake .4s; box-shadow:0 0 20px #3b82f688; }
+.plan-banner { background:linear-gradient(110deg,#14261c,#0f6b3e,#14607a,#4b2fb0,#14261c); background-size:300% 100%; animation:flow 7s linear infinite; transition:box-shadow .3s,translate .3s; }
+.plan-banner:hover { translate:0 -4px; box-shadow:0 0 36px #5ee6a899; }
+.modal-backdrop.show { animation:fadeIn .25s; }
+.modal-backdrop.show .modal-card { animation:pop .45s var(--spring); box-shadow:0 0 0 2px #8b6cff,0 0 50px #8b6cff88; }
+@keyframes pop { from { opacity:0; scale:.7; translate:0 30px; } }
+.tag-review,.legend-dot { animation:pulse 1.8s infinite; }
+.slot-legend>span { transition:scale .25s var(--spring); }
+.slot-legend>span:hover { scale:1.12; }
+.spark { z-index:120; }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+</style>
   <script>
-    const VENUE_STORAGE_KEY = "quickcourt_nuance_admin_v1";
-    const BOOKING_STORAGE_KEY = "quickcourt_owner_bookings_v1";
-    const SLOT_BLOCK_KEY = "quickcourt_owner_slot_blocks_v1";
+  /* ===== AURA EFFECTS ===== */
+  (() => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm) return;
+    const CARDS = ".stat-card, .venue-card, .request-card";
 
-    const TIME_SLOTS = [
-      "6:00–7:00 AM", "7:00–8:00 AM", "8:00–9:00 AM", "9:00–10:00 AM",
-      "10:00–11:00 AM", "4:00–5:00 PM", "5:00–6:00 PM", "6:00–7:00 PM",
-      "7:00–8:00 PM", "8:00–9:00 PM", "9:00–10:00 PM", "10:00–11:00 PM"
-    ];
-
-    const DEFAULT_BOOKED_SLOTS = {
-      "Urban Sports Arena|2027-01-16": ["5:00–6:00 PM", "6:00–7:00 PM", "7:00–8:00 PM"]
-    };
-
-    const DEFAULT_VENUES = [
-      {
-        id: "QC-V101",
-        name: "Riverside Sports Hub",
-        location: "Kalyan East, Maharashtra",
-        sport: "Badminton",
-        courts: "2 badminton courts",
-        rate: "₹350/hr",
-        hours: "7:00 AM – 10:00 PM",
-        submitted: "15 Jan 2027",
-        status: "pending",
-        note: ""
-      },
-      {
-        id: "QC-V098",
-        name: "Urban Sports Arena",
-        location: "Kalyan West, Maharashtra",
-        sport: "Turf football",
-        courts: "2 5-a-side turfs",
-        rate: "₹500/hr",
-        hours: "6:00 AM – 11:00 PM",
-        submitted: "10 Jan 2027",
-        status: "approved",
-        note: "Floodlights and parking verified."
+    document.addEventListener("pointermove", e => {
+      document.body.style.setProperty("--cx", e.clientX + "px");
+      document.body.style.setProperty("--cy", e.clientY + "px");
+      if (e.pointerType !== "mouse") return;
+      const card = e.target.closest(CARDS);
+      if (card) {
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        card.style.setProperty("--mx", x + "px");
+        card.style.setProperty("--my", y + "px");
+        if (!card.matches(".request-card")) {
+          card.style.setProperty("--rx", (0.5 - y / r.height) * 6 + "deg");
+          card.style.setProperty("--ry", (x / r.width - 0.5) * 6 + "deg");
+        }
       }
-    ];
-
-    const DEFAULT_BOOKINGS = [
-      { id: "QC-1042", venue: "Urban Sports Arena · Turf 1", slot: "Sat, 16 Jan · 6:00–8:00 PM", amount: 1000, status: "Confirmed" },
-      { id: "QC-1045", venue: "Urban Sports Arena · Turf 2", slot: "Sun, 17 Jan · 7:00–8:00 PM", amount: 500, status: "Confirmed" },
-      { id: "QC-1048", venue: "Urban Sports Arena · Turf 1", slot: "Sun, 17 Jan · 8:00–10:00 PM", amount: 1000, status: "Checked in" }
-    ];
-
-    const BILLING_ROWS = [
-      { id: "TXN-401", type: "Plan Fee", desc: "Urban Sports Arena — Monthly Owner Plan", date: "15 Jan 2027", amount: "−₹500", status: "Paid" },
-      { id: "TXN-403", type: "Payout", desc: "Urban Sports Arena — Booking QC-1042 (2 hr)", date: "16 Jan 2027", amount: "+₹1,000", status: "Paid" },
-      { id: "TXN-406", type: "Payout", desc: "Urban Sports Arena — Booking QC-1048 (2 hr)", date: "17 Jan 2027", amount: "+₹1,000", status: "Pending" }
-    ];
-
-    let venues = loadJSON(VENUE_STORAGE_KEY, DEFAULT_VENUES);
-    let bookings = loadJSON(BOOKING_STORAGE_KEY, DEFAULT_BOOKINGS);
-    let blockedMap = loadJSON(SLOT_BLOCK_KEY, {
-      "Urban Sports Arena|2027-01-16": ["8:00–9:00 PM"]
+      const btn = e.target.closest(".btn, .nav-btn, .slot-tile:not(.booked)");
+      if (btn) {
+        const r = btn.getBoundingClientRect();
+        btn.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.12}px ${(e.clientY - r.top - r.height / 2) * 0.2}px`;
+      }
     });
 
-    const slotVenueSelect = document.getElementById("slot-venue-select");
-    const slotDateSelect = document.getElementById("slot-date-select");
-    slotDateSelect.value = "2027-01-16";
-
-    function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return structuredClone(fallback);
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
-    }
-
-    function switchView(name) {
-      venues = loadJSON(VENUE_STORAGE_KEY, DEFAULT_VENUES);
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
-      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${name}`));
-      renderAll();
-    }
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    document.addEventListener("pointerout", e => {
+      const el = e.target.closest(`${CARDS}, .btn, .nav-btn`);
+      if (!el || el.contains(e.relatedTarget)) return;
+      el.style.translate = "";
+      el.style.removeProperty("--rx");
+      el.style.removeProperty("--ry");
     });
 
-    function renderOverview() {
-      const live = venues.filter(v => v.status === "approved").length;
-      const pending = venues.filter(v => v.status === "pending").length;
-      const earnings = bookings.reduce((s, b) => s + b.amount, 0);
-
-      document.getElementById("ov-live").textContent = live;
-      document.getElementById("ov-pending").textContent = pending;
-      document.getElementById("ov-bookings").textContent = bookings.length;
-      document.getElementById("ov-earnings").textContent = `₹${earnings.toLocaleString("en-IN")}`;
-    }
-
-    function renderSlotGrid() {
-      const venueName = slotVenueSelect.value;
-      const dateStr = slotDateSelect.value;
-      const key = `${venueName}|${dateStr}`;
-      const booked = DEFAULT_BOOKED_SLOTS[key] || [];
-      const blocked = blockedMap[key] || [];
-
-      let availCount = 0, bookedCount = 0, blockedCount = 0;
-
-      document.getElementById("slot-grid").innerHTML = TIME_SLOTS.map(slot => {
-        if (booked.includes(slot)) {
-          bookedCount++;
-          return `<div class="slot-tile booked">${slot}<span>Booked</span></div>`;
-        }
-        if (blocked.includes(slot)) {
-          blockedCount++;
-          return `<button type="button" class="slot-tile blocked" data-slot="${slot}">${slot}<span>Blocked · Click to open</span></button>`;
-        }
-        availCount++;
-        return `<button type="button" class="slot-tile" data-slot="${slot}">${slot}<span>Available · Click to block</span></button>`;
-      }).join("");
-
-      document.getElementById("cnt-avail").textContent = availCount;
-      document.getElementById("cnt-booked").textContent = bookedCount;
-      document.getElementById("cnt-blocked").textContent = blockedCount;
-    }
-
-    // Slot Confirmation Modal Logic
-    let pendingSlotAction = null;
-    const confirmModal = document.getElementById("confirm-modal");
-    const confirmTitle = document.getElementById("confirm-title");
-    const confirmMsg = document.getElementById("confirm-msg");
-    const confirmOkBtn = document.getElementById("confirm-ok-btn");
-
-    document.getElementById("slot-grid").addEventListener("click", e => {
-      const btn = e.target.closest("button[data-slot]");
+    // ripple + click sparks (capture, so it runs before lists re-render)
+    document.addEventListener("click", e => {
+      const btn = e.target.closest(".btn, .nav-btn, .slot-tile:not(.booked)");
       if (!btn) return;
-
-      const slot = btn.dataset.slot;
-      const venue = slotVenueSelect.value;
-      const date = slotDateSelect.value;
-      const key = `${venue}|${date}`;
-      const list = blockedMap[key] ? [...blockedMap[key]] : [];
-      const isBlocked = list.includes(slot);
-
-      pendingSlotAction = { slot, key, list, isBlocked };
-
-      if (isBlocked) {
-        confirmTitle.textContent = "Reopen this slot?";
-        confirmMsg.textContent = `Players will be able to book ${slot} at ${venue} on ${date} again.`;
-        confirmOkBtn.textContent = "Yes, reopen slot";
-        confirmOkBtn.className = "btn btn-green";
-      } else {
-        confirmTitle.textContent = "Block this slot?";
-        confirmMsg.textContent = `This will hide ${slot} at ${venue} on ${date} from players for maintenance.`;
-        confirmOkBtn.textContent = "Yes, block slot";
-        confirmOkBtn.className = "btn btn-dark";
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+      const wave = document.createElement("span");
+      wave.className = "ripple";
+      wave.style.left = x - r.left + "px";
+      wave.style.top = y - r.top + "px";
+      btn.appendChild(wave);
+      setTimeout(() => wave.remove(), 700);
+      const colors = ["#8b6cff", "#4cc9f0", "#5ee6a8", "#ffb86b", "#ff6fb5"];
+      for (let i = 0; i < 12; i++) {
+        const s = document.createElement("i"), a = i / 12 * Math.PI * 2;
+        s.className = "spark";
+        s.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % 5]};box-shadow:0 0 8px ${colors[i % 5]}`;
+        document.body.appendChild(s);
+        s.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${Math.cos(a) * 48}px, ${Math.sin(a) * 48}px) scale(0)`, opacity: 0 }],
+          { duration: 600, easing: "ease-out" }).onfinish = () => s.remove();
       }
+    }, true);
 
-      confirmModal.classList.add("show");
-    });
-
-    confirmOkBtn.addEventListener("click", () => {
-      if (!pendingSlotAction) return;
-      const { slot, key, list, isBlocked } = pendingSlotAction;
-
-      if (isBlocked) {
-        list.splice(list.indexOf(slot), 1);
-        showToast(`${slot} reopened for players.`);
-      } else {
-        list.push(slot);
-        showToast(`${slot} blocked for maintenance.`);
-      }
-
-      blockedMap[key] = list;
-      localStorage.setItem(SLOT_BLOCK_KEY, JSON.stringify(blockedMap));
-      pendingSlotAction = null;
-      confirmModal.classList.remove("show");
-      renderSlotGrid();
-    });
-
-    document.getElementById("confirm-cancel-btn").addEventListener("click", () => {
-      pendingSlotAction = null;
-      confirmModal.classList.remove("show");
-    });
-
-    confirmModal.addEventListener("click", e => {
-      if (e.target === confirmModal) {
-        pendingSlotAction = null;
-        confirmModal.classList.remove("show");
-      }
-    });
-
-    slotVenueSelect.addEventListener("change", renderSlotGrid);
-    slotDateSelect.addEventListener("change", renderSlotGrid);
-
-    function renderFacilities() {
-      const currentSelected = slotVenueSelect.value;
-      slotVenueSelect.innerHTML = venues.map(v => `<option value="${v.name}">${v.name}</option>`).join("");
-      if (venues.some(v => v.name === currentSelected)) {
-        slotVenueSelect.value = currentSelected;
-      }
-
-      document.getElementById("owner-venues-grid").innerHTML = venues.map(v => {
-        const cls = v.status === "approved" ? "tag-live" : v.status === "pending" ? "tag-review" : "tag-rejected";
-        const label = v.status === "approved" ? "Live" : v.status === "pending" ? "In review" : "Rejected";
-        return `
-          <article class="venue-card">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="pill-tag ${cls}">${label}</span>
-              <span style="font-size:0.78rem; color:var(--muted);">${v.id}</span>
-            </div>
-            <h3>${v.name}</h3>
-            <p class="venue-meta">${v.location} &middot; ${v.sport}</p>
-            <div class="specs-row">
-              <span><strong>${v.courts}</strong></span>
-              <span><strong>${v.rate}</strong></span>
-              <span>${v.hours}</span>
-            </div>
-            ${v.note ? `<p class="venue-meta"><strong>Admin note:</strong> ${v.note}</p>` : ""}
-          </article>
-        `;
-      }).join("");
-
-      renderSlotGrid();
+    // numbers count up when a view opens
+    const runs = new WeakMap();
+    function countUp() {
+      document.querySelectorAll(".view.active .stat-value").forEach(el => {
+        const final = el.textContent;
+        const target = Number(final.replace(/[^\d]/g, ""));
+        const prefix = final.startsWith("₹") ? "₹" : "";
+        const run = {};
+        runs.set(el, run);
+        const start = performance.now();
+        (function tick(now) {
+          if (runs.get(el) !== run) return;
+          const p = Math.max(0, Math.min((now - start) / 900, 1));
+          el.textContent = p < 1 ? prefix + Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString("en-IN") : final;
+          if (p < 1) requestAnimationFrame(tick);
+        })(start);
+      });
     }
-
-    function renderBookings() {
-      document.getElementById("bookings-tbody").innerHTML = bookings.map(b => `
-        <tr>
-          <td><strong>${b.id}</strong></td>
-          <td>${b.venue}</td>
-          <td>${b.slot}</td>
-          <td><strong>₹${b.amount.toLocaleString("en-IN")}</strong></td>
-          <td><span class="pill-tag ${b.status === "Checked in" ? "tag-admin" : "tag-live"}">${b.status}</span></td>
-        </tr>
-      `).join("");
-    }
-
-    function renderBilling() {
-      document.getElementById("billing-tbody").innerHTML = BILLING_ROWS.map(r => `
-        <tr>
-          <td><strong>${r.id}</strong></td>
-          <td><span class="pill-tag ${r.type === "Plan Fee" ? "tag-admin" : "tag-live"}">${r.type}</span></td>
-          <td>${r.desc}</td>
-          <td>${r.date}</td>
-          <td><strong>${r.amount}</strong></td>
-          <td><span class="pill-tag ${r.status === "Paid" ? "tag-live" : "tag-review"}">${r.status}</span></td>
-        </tr>
-      `).join("");
-    }
-
-    document.getElementById("submit-venue-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const newVenue = {
-        id: `QC-V${Math.floor(110 + Math.random() * 880)}`,
-        name: document.getElementById("v-name").value.trim(),
-        location: document.getElementById("v-loc").value.trim(),
-        sport: document.getElementById("v-sport").value,
-        courts: document.getElementById("v-courts").value.trim(),
-        rate: document.getElementById("v-rate").value.trim(),
-        hours: document.getElementById("v-hours").value.trim(),
-        submitted: "28 Dec 2026",
-        status: "pending",
-        note: ""
-      };
-      venues.unshift(newVenue);
-      localStorage.setItem(VENUE_STORAGE_KEY, JSON.stringify(venues));
-      e.target.reset();
-      showToast(`${newVenue.name} submitted to Admin Requests!`);
-      renderAll();
-    });
-
-    document.getElementById("verify-qr-btn").addEventListener("click", () => {
-      const code = document.getElementById("qr-input").value.trim().toUpperCase();
-      const booking = bookings.find(b => b.id === code);
-      if (!booking) {
-        showToast(`Ticket ${code || "(empty)"} not found.`);
-        return;
-      }
-      booking.status = "Checked in";
-      localStorage.setItem(BOOKING_STORAGE_KEY, JSON.stringify(bookings));
-      document.getElementById("qr-input").value = "";
-      showToast(`${booking.id} verified and checked in!`);
-      renderBookings();
-    });
-
-    document.getElementById("pay-plan-btn").addEventListener("click", () => {
-      document.getElementById("plan-status-text").textContent = "Status: Active · Next billing date: 15 Mar 2027";
-      showToast("Simulated ₹500 owner plan renewal complete.");
-    });
-
-    function renderAll() {
-      renderOverview();
-      renderFacilities();
-      renderBookings();
-      renderBilling();
-    }
-
-    renderAll();
+    const original = window.switchView;
+    window.switchView = name => { original(name); countUp(); };
+    countUp();
+  })();
   </script>
 </body>
 </html>
