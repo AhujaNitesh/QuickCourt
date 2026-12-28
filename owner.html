@@ -273,11 +273,50 @@
     .toast.show { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 860px) {
-      .stats-grid, .two-col, .cards-grid { grid-template-columns: 1fr; }
+      .stats-grid, .two-col, .cards-grid, .charts-grid { grid-template-columns: 1fr; }
     }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .chart-card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .chart-card h3 { font-size: 1.15rem; font-weight: 700; }
+    .chart-sub { font-size: 0.82rem; color: var(--muted); }
+    .chart-bars { display: flex; flex-direction: column; gap: 10px; }
+    .hbar-row { display: grid; grid-template-columns: 115px 1fr 78px; align-items: center; gap: 10px; font-size: 0.84rem; }
+    .hbar-track { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .hbar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8b6cff, #4cc9f0); transform-origin: left; animation: growX 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+    .hbar-fill.green { background: linear-gradient(90deg, #16a34a, #34d399); }
+    .hbar-fill.amber { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .vbar-chart { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; height: 160px; padding-top: 16px; border-bottom: 1px solid var(--line); }
+    .vbar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+    .vbar-val { font-size: 0.74rem; font-weight: 700; color: var(--ink); animation: fadeIn 0.45s ease backwards; animation-delay: calc(var(--i, 0) * 70ms + 200ms); }
+    .vbar-fill { width: 100%; max-width: 38px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #4cc9f0, #8b6cff); min-height: 6px; transform-origin: bottom; animation: growY 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+    .vbar-lbl { font-size: 0.74rem; color: var(--muted); text-align: center; }
+    @keyframes growY { from { transform: scaleY(0); opacity: 0.2; } to { transform: scaleY(1); opacity: 1; } }
+    @keyframes growX { from { transform: scaleX(0); opacity: 0.2; } to { transform: scaleX(1); opacity: 1; } }
+
+    .theme-btn {
+      position: fixed;
+      top: 18px;
+      right: 24px;
+      z-index: 40;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(139, 108, 255, 0.38);
+      background: var(--white);
+      color: var(--ink);
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-pill);
+    }
+    :root[data-theme="dark"] .chart-card { background: rgba(9, 17, 36, 0.92); color: #eaf3ff; }
   </style>
 </head>
 <body>
+  <button type="button" id="theme" class="theme-btn" aria-label="Switch theme">☾</button>
   <div class="frame">
     <!-- Floating Pill Navbar -->
     <div class="pill-nav-wrap">
@@ -287,7 +326,7 @@
         <button class="nav-btn" data-view="facilities">Facilities</button>
         <button class="nav-btn" data-view="bookings">Bookings</button>
         <button class="nav-btn" data-view="billing">Billing</button>
-        <button type="button" id="theme" class="nav-btn" style="width:40px;height:40px;padding:0;border-radius:50%;font-size:1.1rem;display:grid;place-items:center;" aria-label="Switch theme">☾</button>
+        <button class="nav-btn" data-view="analytics">Analytics</button>
       </nav>
     </div>
 
@@ -490,6 +529,27 @@
         </div>
       </div>
     </section>
+
+    <!-- 5. ANALYTICS -->
+    <section class="view" id="view-analytics">
+      <div class="section-head">
+        <div>
+          <h2>Owner Analytics</h2>
+          <p>Booking trends, peak hours, and revenue summary computed live from your venues, slots, and bookings.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:18px;">
+        <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-value" id="oa-rev">₹0</div></div>
+        <div class="stat-card"><div class="stat-label">Total Bookings</div><div class="stat-value" id="oa-bookings">0</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Ticket</div><div class="stat-value" id="oa-avg">₹0</div></div>
+        <div class="stat-card"><div class="stat-label">Slot Utilization</div><div class="stat-value" id="oa-util">0%</div></div>
+      </div>
+
+      <div class="inner-canvas">
+        <div class="charts-grid" id="owner-charts-grid"></div>
+      </div>
+    </section>
   </div>
 
   <!-- Slot Confirmation Modal -->
@@ -590,27 +650,7 @@
       venues = loadJSON(VENUE_STORAGE_KEY, DEFAULT_VENUES);
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
       document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${name}`));
-      (() => {
-      const tb = document.getElementById("theme");
-      function applyTheme(mode) {
-        const next = mode === "dark" ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem("qc-theme", next); } catch {}
-        if (tb) {
-          tb.textContent = next === "dark" ? "☀" : "☾";
-          tb.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
-        }
-      }
-      let saved = "light";
-      try { saved = localStorage.getItem("qc-theme") || "light"; } catch {}
-      applyTheme(saved);
-      if (tb) tb.addEventListener("click", () => {
-        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-        applyTheme(cur === "dark" ? "light" : "dark");
-      });
-    })();
-
-    renderAll();
+      renderAll();
     }
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -840,11 +880,105 @@
       showToast("Simulated ₹500 owner plan renewal complete.");
     });
 
+    function renderAnalytics() {
+      const totalRev = bookings.reduce((s, b) => s + b.amount, 0);
+      const avg = bookings.length ? Math.round(totalRev / bookings.length) : 0;
+
+      const selectedVenue = slotVenueSelect.value || "Urban Sports Arena";
+      const dateStr = slotDateSelect.value || "2027-01-16";
+      const key = `${selectedVenue}|${dateStr}`;
+      const bookedCount = (DEFAULT_BOOKED_SLOTS[key] || []).length;
+      const blockedCount = (blockedMap[key] || []).length;
+      const util = Math.round(((bookedCount + blockedCount) / TIME_SLOTS.length) * 100);
+
+      document.getElementById("oa-rev").textContent = `₹${totalRev.toLocaleString("en-IN")}`;
+      document.getElementById("oa-bookings").textContent = bookings.length;
+      document.getElementById("oa-avg").textContent = `₹${avg.toLocaleString("en-IN")}`;
+      document.getElementById("oa-util").textContent = `${util}%`;
+
+      // 1. Booking Trends by Day
+      const dayMap = {};
+      bookings.forEach(b => {
+        const day = String(b.slot).split("·")[0].trim() || "Other";
+        dayMap[day] = (dayMap[day] || 0) + b.amount;
+      });
+      const dayEntries = Object.entries(dayMap);
+      const maxDay = Math.max(1, ...dayEntries.map(([, v]) => v));
+
+      // 2. Peak Hours from booked slots + bookings
+      const hourCounts = { "5 PM": 0, "6 PM": 0, "7 PM": 0, "8 PM": 0, "9 PM": 0 };
+      (DEFAULT_BOOKED_SLOTS[key] || []).forEach(s => {
+        if (s.includes("5:00")) hourCounts["5 PM"]++;
+        if (s.includes("6:00")) hourCounts["6 PM"]++;
+        if (s.includes("7:00")) hourCounts["7 PM"]++;
+      });
+      bookings.forEach(b => {
+        if (b.slot.includes("6:00")) hourCounts["6 PM"]++;
+        if (b.slot.includes("7:00")) hourCounts["7 PM"]++;
+        if (b.slot.includes("8:00")) hourCounts["8 PM"]++;
+        if (b.slot.includes("9:00")) hourCounts["9 PM"]++;
+      });
+      const maxHour = Math.max(1, ...Object.values(hourCounts));
+
+      // 3. Revenue Summary & Turf Breakdown
+      const turfRev = {};
+      bookings.forEach(b => { turfRev[b.venue] = (turfRev[b.venue] || 0) + b.amount; });
+      const maxTurf = Math.max(1, ...Object.values(turfRev));
+      const planFee = 500;
+      const netRev = Math.max(0, totalRev - planFee);
+
+      document.getElementById("owner-charts-grid").innerHTML = `
+        <article class="chart-card">
+          <div><h3>Booking Revenue Trends</h3><p class="chart-sub">Daily revenue computed from confirmed &amp; checked-in bookings</p></div>
+          <div class="vbar-chart">
+            ${dayEntries.map(([day, val], i) => `
+              <div class="vbar-col" style="--i:${i}">
+                <span class="vbar-val">₹${val.toLocaleString("en-IN")}</span>
+                <div class="vbar-fill" style="height:${Math.round((val / maxDay) * 105)}px"></div>
+                <span class="vbar-lbl">${day}</span>
+              </div>`).join("")}
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div><h3>Peak Hours</h3><p class="chart-sub">Busiest evening slots from live slot grid &amp; bookings</p></div>
+          <div class="vbar-chart">
+            ${Object.entries(hourCounts).map(([hr, cnt], i) => `
+              <div class="vbar-col" style="--i:${i}">
+                <span class="vbar-val">${cnt}</span>
+                <div class="vbar-fill" style="height:${Math.round((cnt / maxHour) * 105)}px"></div>
+                <span class="vbar-lbl">${hr}</span>
+              </div>`).join("")}
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div><h3>Revenue Summary</h3><p class="chart-sub">Gross bookings vs monthly plan fee</p></div>
+          <div class="chart-bars">
+            <div class="hbar-row" style="--i:0"><span>Gross Bookings</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><strong>₹${totalRev.toLocaleString("en-IN")}</strong></div>
+            <div class="hbar-row" style="--i:1"><span>Plan Fee</span><div class="hbar-track"><div class="hbar-fill amber" style="width:${Math.min(100, Math.round((planFee / Math.max(1, totalRev)) * 100))}%"></div></div><strong>−₹${planFee}</strong></div>
+            <div class="hbar-row" style="--i:2"><span>Net Earnings</span><div class="hbar-track"><div class="hbar-fill green" style="width:${Math.round((netRev / Math.max(1, totalRev)) * 100)}%"></div></div><strong>₹${netRev.toLocaleString("en-IN")}</strong></div>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div><h3>Court / Plot Breakdown</h3><p class="chart-sub">Earnings per pitch &amp; live slot availability</p></div>
+          <div class="chart-bars">
+            ${Object.entries(turfRev).map(([name, val], i) => `
+              <div class="hbar-row" style="--i:${i}"><span>${name.split("·").pop().trim()}</span><div class="hbar-track"><div class="hbar-fill green" style="width:${Math.round((val / maxTurf) * 100)}%"></div></div><strong>₹${val.toLocaleString("en-IN")}</strong></div>`).join("")}
+            <div class="hbar-row" style="--i:3"><span>Booked Slots</span><div class="hbar-track"><div class="hbar-fill" style="width:${Math.round((bookedCount / TIME_SLOTS.length) * 100)}%"></div></div><strong>${bookedCount}/${TIME_SLOTS.length}</strong></div>
+            <div class="hbar-row" style="--i:4"><span>Blocked Slots</span><div class="hbar-track"><div class="hbar-fill amber" style="width:${Math.round((blockedCount / TIME_SLOTS.length) * 100)}%"></div></div><strong>${blockedCount}/${TIME_SLOTS.length}</strong></div>
+          </div>
+        </article>
+      `;
+    }
+
     function renderAll() {
       renderOverview();
       renderFacilities();
       renderBookings();
       renderBilling();
+      renderAnalytics();
     }
 
     (() => {

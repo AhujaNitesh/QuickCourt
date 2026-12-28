@@ -67,10 +67,38 @@ textarea:focus{border-color:var(--ink)}
 .error-msg.show{display:block}
 .toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:.88rem;box-shadow:0 10px 28px rgba(0,0,0,.2);opacity:0;transform:translateY(10px);pointer-events:none;z-index:60}
 .toast.show{opacity:1;transform:translateY(0)}
-@media (max-width:820px){.stats-grid,.cards-grid,.request-card{grid-template-columns:1fr}.frame{padding:16px}}
+@media (max-width:820px){.stats-grid,.cards-grid,.request-card,.charts-grid{grid-template-columns:1fr}.frame{padding:16px}}
+.charts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart-card{position:relative;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.chart-card h3{font-size:1.15rem;font-weight:700}
+.chart-sub{font-size:.82rem;color:var(--muted)}
+.chart-bars{display:flex;flex-direction:column;gap:10px}
+.hbar-row{display:grid;grid-template-columns:110px 1fr 72px;align-items:center;gap:10px;font-size:.84rem}
+.hbar-track{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.hbar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#8b6cff,#4cc9f0);transform-origin:left;animation:growX .7s var(--spring) backwards;animation-delay:calc(var(--i,0) * 70ms)}
+.hbar-fill.green{background:linear-gradient(90deg,#16a34a,#34d399)}
+.hbar-fill.amber{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.hbar-fill.red{background:linear-gradient(90deg,#dc2626,#f87171)}
+:root[data-theme="dark"] .chart-card{background:rgba(9,17,36,.92);color:#eaf3ff}
+.vbar-chart{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;height:160px;padding-top:16px;border-bottom:1px solid var(--line)}
+.vbar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.vbar-val{font-size:.74rem;font-weight:700;color:var(--ink);animation:fadeIn .45s ease backwards;animation-delay:calc(var(--i,0) * 70ms + 200ms)}
+.vbar-fill{width:100%;max-width:38px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#4cc9f0,#8b6cff);min-height:6px;transform-origin:bottom;animation:growY .75s var(--spring) backwards;animation-delay:calc(var(--i,0) * 70ms)}
+.vbar-lbl{font-size:.74rem;color:var(--muted);text-align:center}
+@keyframes growY{from{transform:scaleY(0);opacity:.2}to{transform:scaleY(1);opacity:1}}
+@keyframes growX{from{transform:scaleX(0);opacity:.2}to{transform:scaleX(1);opacity:1}}
+.theme-btn{position:fixed;top:18px;right:24px;z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid rgba(139,108,255,.38);background:var(--white);color:var(--ink);font-size:1.2rem;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow-pill)}
+.user-filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.user-filters input{flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--white);color:var(--ink)}
+.user-filters select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--white);color:var(--ink);min-width:150px}
+.tag-banned{background:var(--danger-soft);color:var(--danger)}
+.btn-ban{background:var(--danger-soft);color:var(--danger);border:1px solid rgba(239,68,68,.35)}
+.btn-unban{background:var(--green-soft);color:var(--green);border:1px solid rgba(16,185,129,.35)}
+:root[data-theme="dark"] .user-filters input,:root[data-theme="dark"] .user-filters select{background:rgba(15,27,54,.9);color:#eaf3ff}
 </style>
 </head>
 <body>
+<button type="button" id="theme" class="theme-btn" aria-label="Switch theme">☾</button>
 <div class="frame">
 <div class="pill-nav-wrap">
 <nav class="pill-nav" aria-label="Main navigation">
@@ -79,7 +107,8 @@ textarea:focus{border-color:var(--ink)}
 <button class="nav-btn" data-view="dashboard">Dashboard</button>
 <button class="nav-btn" data-view="venues">Venues</button>
 <button class="nav-btn" data-view="requests">Requests <span class="badge" id="nav-req-count">0</span></button>
-<button type="button" id="theme" class="nav-btn" style="width:40px;height:40px;padding:0;border-radius:50%;font-size:1.1rem;display:grid;place-items:center;" aria-label="Switch theme">☾</button>
+<button class="nav-btn" data-view="analytics">Analytics</button>
+<button class="nav-btn" data-view="users">Users</button>
 </nav>
 </div>
 <section class="view active" id="view-home">
@@ -131,6 +160,42 @@ textarea:focus{border-color:var(--ink)}
 <button class="btn btn-outline" id="reset-btn">Reset demo data</button>
 </div>
 <div id="requests-list"></div>
+</section>
+<section class="view" id="view-analytics">
+<div class="section-head">
+<div><h2>Platform Analytics</h2><p>Live KPIs and charts computed directly from Venues, Approval Requests, and Payments.</p></div>
+</div>
+<div class="stats-grid" style="margin-bottom:18px;">
+<div class="stat-card"><div class="stat-label">Platform Volume</div><div class="stat-value" id="an-volume">₹0</div></div>
+<div class="stat-card"><div class="stat-label">Approval Rate</div><div class="stat-value" id="an-approval">0%</div></div>
+<div class="stat-card"><div class="stat-label">Pending Queue</div><div class="stat-value" id="an-pending">0</div></div>
+<div class="stat-card"><div class="stat-label">Settled Txns</div><div class="stat-value" id="an-settled">0</div></div>
+</div>
+<div class="inner-canvas">
+<div class="charts-grid" id="admin-charts-grid"></div>
+</div>
+</section>
+<section class="view" id="view-users">
+<div class="section-head">
+<div><h2>User Governance</h2><p>Search registered players across all plots and manage Ban / Unban controls.</p></div>
+</div>
+<div class="inner-canvas">
+<div class="user-filters">
+<input type="search" id="user-search" placeholder="Search by player name, email, or plot name..." aria-label="Search users" />
+<select id="user-status-filter" aria-label="Filter by status">
+<option value="all">All Status</option>
+<option value="Active">Active</option>
+<option value="Banned">Banned</option>
+</select>
+<select id="user-plot-filter" aria-label="Filter by plot">
+<option value="all">All Plots</option>
+</select>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Player</th><th>Email</th><th>Plot / Venue</th><th>Bookings</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="users-tbody"></tbody>
+</table></div>
+</div>
 </section>
 </div>
 <div class="toast" id="toast"></div>
@@ -272,7 +337,146 @@ $("reset-btn").addEventListener("click", () => {
   renderAll();
   showToast("Demo data reset.");
 });
-function renderAll() { renderPayments(); renderVenues(); renderRequests(); }
+function renderAnalytics() {
+  const totalVol = PAYMENTS.reduce((s, p) => s + p.amount, 0);
+  const approved = venues.filter(v => v.status === "approved").length;
+  const pending = venues.filter(v => v.status === "pending").length;
+  const rejected = venues.filter(v => v.status === "rejected").length;
+  const rate = venues.length ? Math.round((approved / venues.length) * 100) : 0;
+  const settled = PAYMENTS.filter(p => p.status === "Paid").length;
+
+  $("an-volume").textContent = rupees(totalVol);
+  $("an-approval").textContent = rate + "%";
+  $("an-pending").textContent = pending;
+  $("an-settled").textContent = `${settled}/${PAYMENTS.length}`;
+
+  // 1. Revenue Summary by Date (from PAYMENTS)
+  const revByDate = {};
+  PAYMENTS.forEach(p => { revByDate[p.date] = (revByDate[p.date] || 0) + p.amount; });
+  const revEntries = Object.entries(revByDate);
+  const maxRev = Math.max(1, ...revEntries.map(([, v]) => v));
+
+  // 2. Peak Hours (from owner bookings in localStorage + seed)
+  let ownerBookings = [];
+  try { ownerBookings = JSON.parse(localStorage.getItem("quickcourt_owner_bookings_v1") || "[]"); } catch {}
+  const hourCounts = { "5 PM": 1, "6 PM": 2, "7 PM": 3, "8 PM": 2, "9 PM": 1 };
+  ownerBookings.forEach(b => {
+    if (String(b.slot).includes("6:00")) hourCounts["6 PM"]++;
+    if (String(b.slot).includes("7:00")) hourCounts["7 PM"]++;
+    if (String(b.slot).includes("8:00")) hourCounts["8 PM"]++;
+  });
+  const maxHour = Math.max(1, ...Object.values(hourCounts));
+
+  // 3. Venue Approval Breakdown (live from venues)
+  const vMax = Math.max(1, venues.length);
+  const adminRev = PAYMENTS.filter(p => p.role === "Admin").reduce((s, p) => s + p.amount, 0);
+  const ownerRev = PAYMENTS.filter(p => p.role === "Owner").reduce((s, p) => s + p.amount, 0);
+  const maxSplit = Math.max(1, adminRev, ownerRev);
+
+  // 4. Sport Mix (live from venues)
+  const sportMap = {};
+  venues.forEach(v => { sportMap[v.sport] = (sportMap[v.sport] || 0) + 1; });
+  const maxSport = Math.max(1, ...Object.values(sportMap));
+
+  $("admin-charts-grid").innerHTML = `
+    <article class="chart-card">
+      <div><h3>Booking &amp; Revenue Trends</h3><p class="chart-sub">Daily platform transaction volume from Payments tab</p></div>
+      <div class="vbar-chart">
+        ${revEntries.map(([date, val], i) => `
+          <div class="vbar-col" style="--i:${i}">
+            <span class="vbar-val">${rupees(val)}</span>
+            <div class="vbar-fill" style="height:${Math.round((val / maxRev) * 105)}px"></div>
+            <span class="vbar-lbl">${date.replace(" 2027", "")}</span>
+          </div>`).join("")}
+      </div>
+    </article>
+
+    <article class="chart-card">
+      <div><h3>Peak Booking Hours</h3><p class="chart-sub">Busiest evening slots across approved turfs</p></div>
+      <div class="vbar-chart">
+        ${Object.entries(hourCounts).map(([hr, cnt], i) => `
+          <div class="vbar-col" style="--i:${i}">
+            <span class="vbar-val">${cnt}</span>
+            <div class="vbar-fill" style="height:${Math.round((cnt / maxHour) * 105)}px"></div>
+            <span class="vbar-lbl">${hr}</span>
+          </div>`).join("")}
+      </div>
+    </article>
+
+    <article class="chart-card">
+      <div><h3>Venue Governance Status</h3><p class="chart-sub">Live count from Venues &amp; Approval Requests tabs</p></div>
+      <div class="chart-bars">
+        <div class="hbar-row" style="--i:0"><span>Approved</span><div class="hbar-track"><div class="hbar-fill green" style="width:${Math.round((approved / vMax) * 100)}%"></div></div><strong>${approved}</strong></div>
+        <div class="hbar-row" style="--i:1"><span>Pending</span><div class="hbar-track"><div class="hbar-fill amber" style="width:${Math.round((pending / vMax) * 100)}%"></div></div><strong>${pending}</strong></div>
+        <div class="hbar-row" style="--i:2"><span>Rejected</span><div class="hbar-track"><div class="hbar-fill red" style="width:${Math.round((rejected / vMax) * 100)}%"></div></div><strong>${rejected}</strong></div>
+      </div>
+    </article>
+
+    <article class="chart-card">
+      <div><h3>Revenue Summary &amp; Sport Mix</h3><p class="chart-sub">Admin plan fees vs Owner payouts &amp; active sports</p></div>
+      <div class="chart-bars">
+        <div class="hbar-row" style="--i:0"><span>Admin Plans</span><div class="hbar-track"><div class="hbar-fill" style="width:${Math.round((adminRev / maxSplit) * 100)}%"></div></div><strong>${rupees(adminRev)}</strong></div>
+        <div class="hbar-row" style="--i:1"><span>Owner Payouts</span><div class="hbar-track"><div class="hbar-fill green" style="width:${Math.round((ownerRev / maxSplit) * 100)}%"></div></div><strong>${rupees(ownerRev)}</strong></div>
+        ${Object.entries(sportMap).map(([sp, cnt], i) => `
+          <div class="hbar-row" style="--i:${i + 2}"><span>${sp}</span><div class="hbar-track"><div class="hbar-fill amber" style="width:${Math.round((cnt / maxSport) * 100)}%"></div></div><strong>${cnt} venue${cnt > 1 ? "s" : ""}</strong></div>`).join("")}
+      </div>
+    </article>
+  `;
+}
+const USERS_STORAGE_KEY = "quickcourt_users_governance_v1";
+const DEFAULT_USERS = [
+  { id: "U-101", name: "Amit Sharma", email: "amit@test.com", plot: "Urban Sports Arena", bookings: 6, status: "Active" },
+  { id: "U-102", name: "Priya Patil", email: "priya@test.com", plot: "Riverside Sports Hub", bookings: 4, status: "Active" },
+  { id: "U-103", name: "Rahul Verma", email: "rahul@test.com", plot: "Urban Sports Arena", bookings: 9, status: "Active" },
+  { id: "U-104", name: "Nitesh Ahuja", email: "nitesh@test.com", plot: "Shuttle Point Badminton", bookings: 5, status: "Active" },
+  { id: "U-105", name: "Rohan Kulkarni", email: "rohan@test.com", plot: "Skyline Turf Arena", bookings: 2, status: "Banned" },
+  { id: "U-106", name: "Sneha Nair", email: "sneha@test.com", plot: "Urban Sports Arena", bookings: 3, status: "Active" }
+];
+let usersList = loadUsers();
+function loadUsers() {
+  try { const raw = localStorage.getItem(USERS_STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  return structuredClone(DEFAULT_USERS);
+}
+function renderUsers() {
+  const plotSelect = $("user-plot-filter");
+  const curPlot = plotSelect.value;
+  const plots = [...new Set([...venues.map(v => v.name), ...usersList.map(u => u.plot)])];
+  plotSelect.innerHTML = `<option value="all">All Plots</option>` + plots.map(p => `<option value="${p}">${p}</option>`).join("");
+  if (plots.includes(curPlot)) plotSelect.value = curPlot;
+
+  const q = $("user-search").value.trim().toLowerCase();
+  const st = $("user-status-filter").value;
+  const pl = plotSelect.value;
+  const filtered = usersList.filter(u =>
+    `${u.name} ${u.email} ${u.plot}`.toLowerCase().includes(q) &&
+    (st === "all" || u.status === st) &&
+    (pl === "all" || u.plot === pl)
+  );
+  $("users-tbody").innerHTML = filtered.length
+    ? filtered.map(u => `
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td>${u.email}</td>
+        <td>${u.plot}</td>
+        <td>${u.bookings}</td>
+        <td><span class="pill-tag ${u.status === "Active" ? "tag-approved" : "tag-banned"}">${u.status}</span></td>
+        <td><button class="btn ${u.status === "Active" ? "btn-ban" : "btn-unban"}" style="padding:6px 14px;font-size:.8rem;" onclick="toggleBanUser('${u.id}')">${u.status === "Active" ? "Ban" : "Unban"}</button></td>
+      </tr>`).join("")
+    : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No users match your search or filters.</td></tr>`;
+}
+function toggleBanUser(id) {
+  const u = usersList.find(x => x.id === id);
+  if (!u) return;
+  u.status = u.status === "Active" ? "Banned" : "Active";
+  try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList)); } catch (e) {}
+  renderUsers();
+  showToast(`${u.name} has been ${u.status === "Banned" ? "banned" : "unbanned"}.`);
+}
+["user-search", "user-status-filter", "user-plot-filter"].forEach(id => {
+  $(id).addEventListener("input", renderUsers);
+  $(id).addEventListener("change", renderUsers);
+});
+function renderAll() { renderPayments(); renderVenues(); renderRequests(); renderAnalytics(); renderUsers(); }
 renderAll();
 </script>
 <style>
