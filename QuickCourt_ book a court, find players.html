@@ -2,50 +2,111 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QuickCourt: book a court, find players</title>
-<meta name="claude:search" content="A dark 3D landing page for a sports court booking site. Visitors rotate a floodlit model of a football turf, badminton court and table tennis table, with day and night themes with moving players, and preview time slots.">
+<meta name="claude:search" content="A dark 3D landing page for a sports court booking site. Visitors rotate a floodlit model of a football turf, badminton court and table tennis table, with day and night themes with moving players.">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#040916;--ink:#eaf3ff;--dim:#93a6c4;--line:#22314f;--hot:#ffd23f;--panel:rgba(9,17,36,.82);box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.6 Manrope,system-ui,sans-serif}
-h1,h2,.logo{font-family:'Big Shoulders Display',Impact,sans-serif;line-height:.95}
+h1,h2,h3,.logo{font-family:'Big Shoulders Display',Impact,sans-serif;line-height:.95}
 .hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden}
 canvas{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
-.top{position:absolute;left:5vw;right:5vw;top:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.top{position:absolute;left:5vw;right:5vw;top:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}
+.top-actions{display:flex;align-items:center;gap:12px;pointer-events:auto}
 .logo{font-size:28px}
 .copy{position:absolute;left:5vw;top:92px;max-width:420px;pointer-events:none}
 h1{font-size:clamp(46px,7vw,100px);margin-bottom:12px;text-shadow:0 0 30px #3b82ff66}
 .copy p{color:var(--dim);max-width:34ch}
-button{font:600 14px Manrope,system-ui;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer;pointer-events:auto}
-button:hover{border-color:var(--dim)}button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+button,.btn-link{font:600 14px Manrope,system-ui;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn-link:hover{border-color:var(--dim)}
+button:focus-visible,.btn-link:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#111a2e}
-.dock{position:absolute;left:5vw;bottom:24px;display:flex;flex-wrap:wrap;gap:8px;right:360px}
-.slots{position:absolute;right:5vw;bottom:24px;width:290px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.slots h2{font-size:28px}.slots small{color:var(--dim);display:block;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.grid button{padding:7px 0}.grid button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
-#msg{margin-top:10px;min-height:48px;font-size:13px}
-section{padding:70px 5vw;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:36px}
-section h2{font-size:36px;margin-bottom:8px}section p{color:var(--dim)}
-@media(max-width:760px){.hero{height:auto;min-height:0;overflow:visible;padding-bottom:20px}canvas{position:relative;display:block}.copy{position:static;padding:80px 5vw 0}.dock,.slots{position:static;margin:12px 5vw 0;width:auto}}
+.btn-accent{background:var(--hot);border-color:var(--hot);color:#111a2e;font-weight:800;padding:10px 18px}
+.btn-accent:hover{border-color:#ffe070;filter:brightness(1.06)}
+.dock{position:absolute;left:5vw;bottom:24px;display:flex;flex-wrap:wrap;gap:8px}
+section{padding:70px 5vw;border-top:1px solid var(--line)}
+.roles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:36px}
+section h2{font-size:36px;margin-bottom:8px}
+section h3{font-size:24px;margin-bottom:8px;letter-spacing:.01em}
+section p{color:var(--dim)}
+.sec-head{max-width:720px;margin-bottom:36px}
+.sec-head .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--hot);margin-bottom:10px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px}
+.card p{font-size:14px}
+.contact-band{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
+.contact-band p{max-width:48ch}
+@media(max-width:760px){.hero{height:auto;min-height:0;overflow:visible;padding-bottom:20px}canvas{position:relative;display:block}.copy{position:static;padding:80px 5vw 0}.dock{position:static;margin:12px 5vw 0;width:auto}}
 :root[data-theme=light]{color-scheme:light;--bg:#eef5ff;--ink:#0f1d38;--dim:#41557a;--line:#b9c9e4;--panel:rgba(255,255,255,.86)}
 :root[data-theme=light] h1{text-shadow:0 0 24px #fff}
+:root[data-theme=light] .sec-head .tag{color:#9a6b00}
 #theme{font-size:22px;line-height:1;width:46px;height:46px;border-radius:50%;padding:0}
 </style></head><body>
 <div class="hero" id="hero">
 <canvas id="c" aria-label="Interactive 3D model of three sports courts"></canvas>
-<header class="top"><div class="logo">QuickCourt</div><button id="theme"></button></header>
+<header class="top">
+  <div class="logo">QuickCourt</div>
+  <div class="top-actions">
+    <button id="theme"></button>
+    <a href="login.html" class="btn-link btn-accent">Login / Register</a>
+  </div>
+</header>
 <div class="copy"><h1>Your game starts tonight</h1><p>Book a local turf or court, and find the players you’re missing. Drag to look around, or tap a court.</p></div>
 <nav class="dock" aria-label="Camera">
 <button data-v="0" aria-pressed="true">All courts</button><button data-v="1">Football turf</button><button data-v="2">Badminton</button><button data-v="3">Table tennis</button>
 <button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></nav>
-<aside class="slots"><h2 id="name"></h2><small id="price"></small><div class="grid" id="grid"></div><p id="msg" aria-live="polite"></p></aside>
 </div>
+
 <section>
-<div><h2>Players</h2><p>Filter venues by sport, price and location, pick a free slot, and cancel future bookings when plans change.</p></div>
-<div><h2>Facility owners</h2><p>List your venue, set court prices and opening hours, block time for maintenance and see who’s coming.</p></div>
-<div><h2>Admins</h2><p>Every new facility is reviewed and approved before players can see it.</p></div>
+  <div class="sec-head">
+    <span class="tag">SGT Hackathon 2026</span>
+    <h2>Local Sports Facility Booking &amp; Matchmaking</h2>
+    <p>Sports enthusiasts struggle to find available local courts (badminton, turf, table tennis), book slots without double-booking chaos, and gather players for a game. QuickCourt connects Players, Facility Owners, and Admins end-to-end.</p>
+  </div>
+  <div class="roles-grid">
+    <div><h2>User (Player)</h2><p>Filter venues by sport, price and location, pick a free slot with live availability, and cancel future bookings when plans change.</p></div>
+    <div><h2>Facility Owner</h2><p>List your venue, set court prices and operating hours, block time for maintenance, and track every incoming booking.</p></div>
+    <div><h2>Admin</h2><p>Review and approve or reject every newly submitted facility before it goes live to players.</p></div>
+  </div>
 </section>
+
+<section>
+  <div class="sec-head">
+    <span class="tag">Core MVP</span>
+    <h2>Must-Have Features</h2>
+    <p>Everything needed for reliable, conflict-free court booking and role-based facility management.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="card"><h3>Authentication &amp; RBAC</h3><p>Signup and login with role selection (User, Facility Owner, Admin) and route protection enforced by role.</p></div>
+    <div class="card"><h3>Venue Discovery</h3><p>Home page with popular sports and venues, searchable venue list, filters for sport, price, and location, plus detailed venue pages with photos, courts, pricing, and amenities.</p></div>
+    <div class="card"><h3>Real-Time Slot Booking Engine</h3><p>Visual time-slot grid (Available, Booked, Blocked), simulated payment confirmation, and strict backend double-booking prevention that rejects duplicate or overlapping bookings.</p></div>
+    <div class="card"><h3>My Bookings</h3><p>View Confirmed and Cancelled bookings in one place and cancel future slots easily when plans change.</p></div>
+    <div class="card"><h3>Facility &amp; Court Management</h3><p>Add or edit venues and courts with pricing and operating hours, block maintenance slots, and view incoming bookings.</p></div>
+    <div class="card"><h3>Admin Approval Flow</h3><p>Review submitted facilities and approve or reject listings before they become visible to players.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <span class="tag">Bonus</span>
+    <h2>Stretch Goals</h2>
+    <p>Community matchmaking, trust signals, and governance tools that elevate the platform.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="card"><h3>Community Matchmaking</h3><p>Create or join Open Matches with a live player count and automatic split-cost indicator.</p></div>
+    <div class="card"><h3>Account &amp; Discovery Enhancements</h3><p>OTP verification on signup, player reviews and ratings, and paginated venue browsing.</p></div>
+    <div class="card"><h3>Analytics &amp; Governance</h3><p>Owner and Admin KPI charts (booking trends, peak hours, revenue summary) plus user ban/unban controls.</p></div>
+  </div>
+</section>
+
+<section class="contact-band">
+  <div>
+    <h2>Contact Us</h2>
+    <p>Have questions, want to list your facility, or need help with a booking? Reach out to the QuickCourt team.</p>
+  </div>
+  <a href="contactus.html" class="btn-link btn-accent">Contact Us</a>
+</section>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),T=THREE,cv=$('#c'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -156,18 +217,14 @@ const dir=V(tx-x,-16,tz-z),cg=new T.ConeGeometry(6,dir.length(),32,1,true);cg.tr
 const bm=new T.MeshBasicMaterial({color:0x6da8ff,transparent:true,opacity:.03,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 const c=add(cg,bm,x,16,z,S,false);c.quaternion.setFromUnitVectors(V(0,-1,0),dir.normalize());beams.push({l,lm,bm})}
 
-// Sample slots and camera views
-const names=['Pick a court','Football turf','Badminton','Table tennis'],rate=[0,1200,400,200];
+// Camera views
+const names=['All courts','Football turf','Badminton','Table tennis'];
 const views=[[-6,1,0,60,.15,1.22],[-16,1,0,42,.7,1],[10,1,-8,23,-.2,1.05],[10,1.3,8,18,.25,1.08]];
-const held=names.map(()=>new Set);
 let view=0,goal=V(-6,1,0),look=V(-6,1,0),dist=60,th=.15,ph=1.22,d=75,a=.15,e=1.22,touched=0;
 const dock=$('.dock'),zin=$('#in');dock.querySelectorAll('[data-v]').forEach(b=>b.remove());
-names.forEach((n,i)=>{const b=document.createElement('button');b.dataset.v=i;b.textContent=i?n:'All courts';b.onclick=()=>show(i);dock.insertBefore(b,zin)});
+names.forEach((n,i)=>{const b=document.createElement('button');b.dataset.v=i;b.textContent=n;b.onclick=()=>show(i);dock.insertBefore(b,zin)});
 function show(i){view=i;const v=views[i];goal.set(v[0],v[1],v[2]);dist=v[3];th=v[4];ph=v[5];
-dock.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===i));
-$('#name').textContent=names[i];$('#price').textContent=i?'Sample rate: ₹'+rate[i]+' an hour':'Sample slots for tonight';$('#grid').innerHTML='';$('#msg').textContent=i?'Choose a time to preview a booking.':'Tap a court to see its times.';
-if(i)for(let h=17;h<23;h++){const b=document.createElement('button'),t=(h-12)+' PM';b.textContent=t;b.disabled=(h*7+i*3)%5===0;b.setAttribute('aria-pressed',held[i].has(h));
-b.onclick=()=>{const on=!held[i].has(h);held[i][on?'add':'delete'](h);b.setAttribute('aria-pressed',on);$('#msg').textContent=on?t+' selected. This is a preview, so nothing is booked.':t+' removed.'};$('#grid').append(b)}}
+dock.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===i))}
 zin.onclick=()=>dist=Math.max(10,dist*.8);$('#out').onclick=()=>dist=Math.min(130,dist*1.25);
 const root=document.documentElement,tb=$('#theme');let day,mix;
 function theme(v){day=v;root.dataset.theme=v?'light':'dark';tb.textContent=v?'☾':'☀';tb.setAttribute('aria-label',v?'Switch to dark theme':'Switch to light theme');tb.title=tb.getAttribute('aria-label')}
