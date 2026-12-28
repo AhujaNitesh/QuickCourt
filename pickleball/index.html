@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QUICKCOURT | Book a pickleball court</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <a href="#top" class="brand">QUICKCOURT</a>
+    <a href="#venues" class="btn">Find a court</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="stage">
+      <canvas id="frames" role="img" aria-label="Two players rallying a pickleball under indoor court floodlights"></canvas>
+      <div class="shade"></div>
+      <div class="loader" id="loader">Loading <span id="percent">0</span>%</div>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+
+    <div class="story">
+      <section class="story-block story-block--left" data-anim="char-bounce">
+        <h1>Fast hands. Clean dinks.</h1>
+        <p>Find an open pickleball court and book your slot. Scroll to play the rally.</p>
+      </section>
+
+      <section class="story-block story-block--right" data-anim="top-right">
+        <h2>Third-shot drop. Full control.</h2>
+        <p>Indoor courts, cushioned acrylic and floodlit arenas, morning to midnight.</p>
+      </section>
+
+      <section class="story-block story-block--left" data-anim="slide-left">
+        <h2>Pick a court, bring your partner.</h2>
+        <p>See what’s open today and lock in your match in two taps.</p>
+      </section>
+
+      <section class="story-block story-block--center" data-anim="char-bounce">
+        <h2>Own the kitchen.</h2>
+        <p>Step onto tournament-grade courts and play under the lights.</p>
+      </section>
+    </div>
+  </header>
+
+  <main id="venues">
+    <h2>Available courts</h2>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search by court name or area" aria-label="Search courts" />
+      <select id="type" aria-label="Court format">
+        <option value="">All formats</option>
+        <option>Indoor court</option>
+        <option>Covered arena</option>
+        <option>Outdoor court</option>
+      </select>
+      <select id="slot" aria-label="Time slot">
+        <option value="">Any time</option>
+      </select>
+    </div>
+    <p id="count" aria-live="polite"></p>
+    <ul id="list"></ul>
+  </main>
+
+  <dialog id="dialog">
+    <form method="dialog">
+      <h3 id="dName"></h3>
+      <p id="dInfo"></p>
+      <label>Time slot <select id="dSlot"></select></label>
+      <div class="actions">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="ok" class="btn">Book slot</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
