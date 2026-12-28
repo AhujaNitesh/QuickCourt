@@ -102,12 +102,11 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: var(--green);
+      background: linear-gradient(135deg, #4338ca, #0284c7);
       color: #fff;
       display: grid;
       place-items: center;
-      font-size: 0.95rem;
-      font-weight: 700;
+      overflow: hidden;
       margin-right: 4px;
     }
 
@@ -283,7 +282,7 @@
     <!-- Floating Pill Navbar -->
     <div class="pill-nav-wrap">
       <nav class="pill-nav" aria-label="Owner navigation">
-        <div class="nav-avatar" title="QuickCourt Owner">◆</div>
+        <div class="nav-avatar" title="QuickCourt Owner" aria-label="Owner profile picture"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><circle cx="18" cy="13" r="6" fill="#ffffff" fill-opacity="0.92"/><path d="M6.5 31c1.8-5.8 6.2-9 11.5-9s9.7 3.2 11.5 9" fill="#ffffff" fill-opacity="0.92"/></svg></div>
         <button class="nav-btn active" data-view="overview">Overview</button>
         <button class="nav-btn" data-view="facilities">Facilities</button>
         <button class="nav-btn" data-view="bookings">Bookings</button>

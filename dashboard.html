@@ -169,13 +169,10 @@ body::before {
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: .95rem;
-  font-weight: 700;
+  overflow: hidden;
   margin-right: 4px;
   animation: pulse 2.4s infinite;
-  transition: rotate .6s var(--spring);
 }
-.nav-avatar:hover { rotate: 360deg; }
 
 .nav-btn {
   position: relative;
@@ -241,7 +238,7 @@ body::before {
 .profile-menu {
   position: absolute;
   top: calc(100% + 10px);
-  right: 0;
+  left: 0;
   width: 248px;
   background: var(--surface-card);
   border: 1px solid var(--line);
@@ -375,22 +372,19 @@ body::before {
   background: var(--art-bg);
   border-bottom: 1px solid var(--card-border);
 }
-.sport-art svg {
-  width: 112px;
-  height: 112px;
-  opacity: .56;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .16));
-  transition: transform .35s var(--spring), opacity .3s ease;
-}
-.sport-card:hover .sport-art svg {
-  opacity: .74;
+.sport-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .sport-art::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 35%, var(--card-bg) 100%);
-  opacity: .52;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 22%, var(--card-bg) 100%);
+  opacity: .94;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -714,10 +708,7 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
 <div class="frame">
   <div class="pill-nav-wrap">
     <nav class="pill-nav" aria-label="Player navigation">
-      <div class="nav-avatar" title="QuickCourt Player">◆</div>
-      <button class="nav-btn active" data-view="home">Home</button>
-      <button class="nav-btn" data-view="bookings">My Bookings <span class="badge" id="nav-booking-count">0</span></button>
-      <div class="profile-wrap">
+      <div class="profile-wrap" style="margin-left:0;margin-right:4px;">
         <button class="profile-trigger" id="profile-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Player profile and settings" title="Profile & Settings">
           AN
         </button>
@@ -751,6 +742,8 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
           </button>
         </div>
       </div>
+      <button class="nav-btn active" data-view="home">Home</button>
+      <button class="nav-btn" data-view="bookings">My Bookings <span class="badge" id="nav-booking-count">0</span></button>
     </nav>
   </div>
 
@@ -766,16 +759,8 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
 
     <div class="sports-grid">
       <a href="football/index.html" class="sport-card sport-football">
-        <div class="sport-art" aria-hidden="true">
-          <svg viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="44" stroke="currentColor" stroke-width="3.5" />
-            <polygon points="60,38 80,52 72,76 48,76 40,52" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.5" />
-            <line x1="60" y1="16" x2="60" y2="38" stroke="currentColor" stroke-width="2.5" />
-            <line x1="80" y1="52" x2="101" y2="46" stroke="currentColor" stroke-width="2.5" />
-            <line x1="72" y1="76" x2="86" y2="95" stroke="currentColor" stroke-width="2.5" />
-            <line x1="48" y1="76" x2="34" y2="95" stroke="currentColor" stroke-width="2.5" />
-            <line x1="40" y1="52" x2="19" y2="46" stroke="currentColor" stroke-width="2.5" />
-          </svg>
+        <div class="sport-art">
+          <img src="assets/pitches/pitch-2.jpg" alt="Football turf pitch" />
         </div>
         <div class="sport-body">
           <div class="sport-title">Football</div>
@@ -784,15 +769,8 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
       </a>
 
       <a href="cricket/index.html" class="sport-card sport-cricket">
-        <div class="sport-art" aria-hidden="true">
-          <svg viewBox="0 0 120 120" fill="none">
-            <rect x="34" y="36" width="6" height="58" rx="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="2.5" />
-            <rect x="57" y="36" width="6" height="58" rx="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="2.5" />
-            <rect x="80" y="36" width="6" height="58" rx="2" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="2.5" />
-            <line x1="31" y1="31" x2="58" y2="31" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-            <line x1="62" y1="31" x2="89" y2="31" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-            <circle cx="92" cy="76" r="11" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="2.5" />
-          </svg>
+        <div class="sport-art">
+          <img src="assets/pitches/cricket-1.jpg" alt="Cricket ground and pitch" />
         </div>
         <div class="sport-body">
           <div class="sport-title">Cricket</div>
@@ -801,15 +779,8 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
       </a>
 
       <a href="pickleball/index.html" class="sport-card sport-pickleball">
-        <div class="sport-art" aria-hidden="true">
-          <svg viewBox="0 0 120 120" fill="none">
-            <rect x="26" y="22" width="46" height="54" rx="22" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3" />
-            <rect x="44" y="76" width="10" height="24" rx="4" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="2.5" />
-            <circle cx="86" cy="44" r="11" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2.5" />
-            <circle cx="83" cy="41" r="1.8" fill="currentColor" />
-            <circle cx="89" cy="41" r="1.8" fill="currentColor" />
-            <circle cx="86" cy="47" r="1.8" fill="currentColor" />
-          </svg>
+        <div class="sport-art">
+          <img src="assets/pickleballframes/ezgif-frame-001.jpg" alt="Pickleball court" />
         </div>
         <div class="sport-body">
           <div class="sport-title">Pickleball</div>
@@ -818,14 +789,8 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
       </a>
 
       <a href="basketball/index.html" class="sport-card sport-basketball">
-        <div class="sport-art" aria-hidden="true">
-          <svg viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="42" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3.2" />
-            <line x1="18" y1="60" x2="102" y2="60" stroke="currentColor" stroke-width="2.5" />
-            <line x1="60" y1="18" x2="60" y2="102" stroke="currentColor" stroke-width="2.5" />
-            <path d="M29 29C44 45 44 75 29 91" stroke="currentColor" stroke-width="2.5" />
-            <path d="M91 29C76 45 76 75 91 91" stroke="currentColor" stroke-width="2.5" />
-          </svg>
+        <div class="sport-art">
+          <img src="assets/basketballframes/ezgif-frame-001.jpg" alt="Indoor basketball court" />
         </div>
         <div class="sport-body">
           <div class="sport-title">Basketball</div>
