@@ -88,6 +88,13 @@ h4,
   align-items: center;
   padding: 16px calc(5vw + 60px) 16px 5vw;
   background: linear-gradient(rgba(4, 9, 22, 0.78), transparent);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.nav.is-hidden {
+  opacity: 0;
+  transform: translateY(-16px);
+  pointer-events: none;
 }
 
 :root[data-theme="light"] .nav {

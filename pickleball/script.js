@@ -94,6 +94,8 @@ function onScroll() {
   const progress = end > 0 ? Math.min(1, Math.max(0, scrollY / end)) : 0;
   target = progress * (getActiveTotal() - 1);
   document.getElementById("bar").style.transform = `scaleX(${progress})`;
+  const nav = document.querySelector(".nav");
+  if (nav) nav.classList.toggle("is-hidden", end > 0 && scrollY >= end - 90);
 }
 
 function tick() {
