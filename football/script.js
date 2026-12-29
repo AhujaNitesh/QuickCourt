@@ -347,6 +347,60 @@ const venues = [
     ],
     bookedByDate: { [todayStr()]: [16, 17] },
     blockedByDate: { [todayStr()]: [14] }
+  },
+  {
+    id: "marina-turf-chennai",
+    name: "Marina Turf Club",
+    address: "19 Besant Avenue, Adyar, Chennai",
+    area: "Chennai",
+    type: "5-a-side",
+    price: 1300,
+    openHour: 11,
+    closeHour: 22,
+    amenities: ["LED Floodlights", "Coastal Breeze Turf", "Parking", "Washroom"],
+    images: [
+      "../assets/pitches/pitch-2.jpg",
+      "../assets/footballframes/ezgif-frame-001.jpg",
+      "../assets/footballframes/ezgif-frame-135.jpg"
+    ],
+    bookedByDate: { [todayStr()]: [18] },
+    blockedByDate: {}
+  },
+  {
+    id: "anna-nagar-arena",
+    name: "Anna Nagar Kickoff Arena",
+    address: "2nd Avenue, Anna Nagar West, Chennai",
+    area: "Chennai",
+    type: "7-a-side",
+    price: 1900,
+    openHour: 10,
+    closeHour: 22,
+    amenities: ["FIFA Quality Turf", "Dugout Bench", "Drinking Water", "Parking"],
+    images: [
+      "../assets/footballframes/ezgif-frame-170.jpg",
+      "../assets/pitches/pitch-2.jpg",
+      "../assets/footballframes/ezgif-frame-001.jpg"
+    ],
+    bookedByDate: { [todayStr()]: [19] },
+    blockedByDate: { [todayStr()]: [15] }
+  },
+  {
+    id: "bandra-turf-mumbai",
+    name: "Bandra Bay Turf",
+    address: "Carter Road Promenade, Bandra West, Mumbai",
+    area: "Mumbai",
+    type: "5-a-side",
+    price: 1600,
+    openHour: 11,
+    closeHour: 23,
+    amenities: ["Pro Floodlights", "Changing Rooms", "Parking", "Cafeteria"],
+    images: [
+      "../assets/footballframes/ezgif-frame-001.jpg",
+      "../assets/pitches/pitch-2.jpg",
+      "../assets/footballframes/ezgif-frame-170.jpg"
+    ],
+    bookedByDate: { [todayStr()]: [20] },
+    blockedByDate: {}
   }
 ];
 
@@ -368,19 +422,33 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove("show"), 2800);
 }
 
+function getLocationToken() {
+  const raw = ($("locationSearch") ? $("locationSearch").value : "").trim().toLowerCase();
+  if (!raw || raw === "all locations" || raw === "near you") return "";
+  return raw.split(",")[0].trim();
+}
+
+function syncClearLocBtn() {
+  const btn = $("clearLocBtn");
+  const input = $("locationSearch");
+  if (btn && input) btn.classList.toggle("hidden", input.value.trim().length === 0);
+}
+
 function renderList() {
   const q = $("search").value.trim().toLowerCase();
+  const loc = getLocationToken();
   const type = $("type").value;
   const hourFilter = $("slot").value ? Number($("slot").value) : null;
 
   const found = venues.filter((v) => {
     const matchesText = `${v.name} ${v.address} ${v.area}`.toLowerCase().includes(q);
+    const matchesLoc = !loc || `${v.address} ${v.area}`.toLowerCase().includes(loc);
     const matchesType = !type || v.type === type;
     const matchesHour = hourFilter === null || (hourFilter >= v.openHour && hourFilter < v.closeHour);
-    return matchesText && matchesType && matchesHour;
+    return matchesText && matchesLoc && matchesType && matchesHour;
   });
 
-  $("count").textContent = `${found.length} ${found.length === 1 ? "pitch" : "pitches"} found`;
+  $("count").textContent = `${found.length} ${found.length === 1 ? "pitch" : "pitches"} found${loc ? ` in "${loc}"` : ""}`;
 
   $("list").innerHTML =
     found
@@ -764,5 +832,57 @@ $("payNowBtn").addEventListener("click", () => {
   }, 900);
 });
 
+function initLocationFilter() {
+  const locInput = $("locationSearch");
+  const clearBtn = $("clearLocBtn");
+  const submitBtn = $("searchSubmitBtn");
+  if (!locInput) return;
+
+  const saved = window.QC_LOCATION && window.QC_LOCATION.get();
+  if (saved && saved.label && !locInput.value) {
+    locInput.value = saved.label;
+  }
+  syncClearLocBtn();
+
+  window.addEventListener("qc:location-updated", (e) => {
+    if (e.detail && e.detail.label && !locInput.value) {
+      locInput.value = e.detail.label;
+      syncClearLocBtn();
+      renderList();
+    }
+  });
+
+  locInput.addEventListener("input", () => {
+    syncClearLocBtn();
+    renderList();
+  });
+
+  locInput.addEventListener("change", () => {
+    const val = locInput.value.trim();
+    if (window.QC_LOCATION) {
+      window.QC_LOCATION.save({ label: val, city: val.split(",")[0].trim(), asked: true, denied: false });
+    }
+    syncClearLocBtn();
+    renderList();
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      locInput.value = "";
+      if (window.QC_LOCATION) {
+        window.QC_LOCATION.save({ label: "", city: "", asked: true, denied: false });
+      }
+      syncClearLocBtn();
+      renderList();
+      locInput.focus();
+    });
+  }
+
+  if (submitBtn) {
+    submitBtn.addEventListener("click", renderList);
+  }
+}
+
 ["search", "type", "slot"].forEach((id) => $(id).addEventListener("input", renderList));
+initLocationFilter();
 renderList();

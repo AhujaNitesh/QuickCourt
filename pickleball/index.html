@@ -50,7 +50,24 @@
   <main id="venues">
     <h2>Available courts</h2>
     <div class="filters">
-      <input id="search" type="search" placeholder="Search by court name or area" aria-label="Search courts" />
+      <div class="pill-search-bar" role="search">
+        <input id="search" type="search" placeholder="Search courts or area..." aria-label="Search courts" />
+        <span class="pill-divider" aria-hidden="true"></span>
+        <div class="loc-input-wrap">
+          <input id="locationSearch" type="text" list="citySuggestions" placeholder="Neighborhood, city or area" aria-label="Location filter" />
+          <button type="button" id="clearLocBtn" class="clear-loc-btn hidden" aria-label="Clear location">&times;</button>
+        </div>
+        <button type="button" id="searchSubmitBtn" class="pill-search-submit" aria-label="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      </div>
+      <datalist id="citySuggestions">
+        <option value="Mumbai, IN"></option>
+        <option value="Chennai, IN"></option>
+        <option value="Kalyan, IN"></option>
+        <option value="Pune, IN"></option>
+        <option value="Thane, IN"></option>
+      </datalist>
       <select id="type" aria-label="Court format">
         <option value="">All formats</option>
         <option>Indoor court</option>
@@ -184,6 +201,7 @@
   </dialog>
 
   <div class="toast" id="toast" role="status"></div>
+  <script src="../assets/location.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

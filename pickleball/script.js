@@ -327,6 +327,48 @@ const venues = [
     ],
     bookedByDate: { [todayStr()]: [15] },
     blockedByDate: {}
+  },
+  {
+    id: "adyar-dink-chennai",
+    name: "Adyar Dink Club",
+    address: "42 Gandhi Nagar, Adyar, Chennai",
+    area: "Chennai",
+    type: "Indoor court",
+    price: 850,
+    openHour: 11,
+    closeHour: 22,
+    amenities: ["Air-Conditioned Hall", "Cushioned Acrylic", "Parking", "Washroom"],
+    images: ["../assets/pitches/pickleball-1.jpg", "../assets/pitches/pickleball-2.jpg", "../assets/pickleballframes/ezgif-frame-001.jpg"],
+    bookedByDate: { [todayStr()]: [18] },
+    blockedByDate: {}
+  },
+  {
+    id: "omr-paddle-chennai",
+    name: "OMR Paddle Arena",
+    address: "Rajiv Gandhi Salai, Sholinganallur, Chennai",
+    area: "Chennai",
+    type: "Covered arena",
+    price: 750,
+    openHour: 10,
+    closeHour: 22,
+    amenities: ["LED Floodlights", "Paddle Rental", "Drinking Water", "Parking"],
+    images: ["../assets/pitches/pickleball-2.jpg", "../assets/pickleballframes/ezgif-frame-030.jpg", "../assets/pitches/pickleball-1.jpg"],
+    bookedByDate: { [todayStr()]: [19] },
+    blockedByDate: {}
+  },
+  {
+    id: "juhu-pickle-mumbai",
+    name: "Juhu Kitchen Courts",
+    address: "Juhu Tara Road, Santacruz West, Mumbai",
+    area: "Mumbai",
+    type: "Outdoor court",
+    price: 900,
+    openHour: 11,
+    closeHour: 22,
+    amenities: ["Pro Floodlights", "Cafeteria", "Free Parking", "Washroom"],
+    images: ["../assets/pickleballframes/ezgif-frame-001.jpg", "../assets/pitches/pickleball-1.jpg", "../assets/pitches/pickleball-2.jpg"],
+    bookedByDate: { [todayStr()]: [20] },
+    blockedByDate: {}
   }
 ];
 
@@ -345,19 +387,33 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove("show"), 2800);
 }
 
+function getLocationToken() {
+  const raw = ($("locationSearch") ? $("locationSearch").value : "").trim().toLowerCase();
+  if (!raw || raw === "all locations" || raw === "near you") return "";
+  return raw.split(",")[0].trim();
+}
+
+function syncClearLocBtn() {
+  const btn = $("clearLocBtn");
+  const input = $("locationSearch");
+  if (btn && input) btn.classList.toggle("hidden", input.value.trim().length === 0);
+}
+
 function renderList() {
   const q = $("search").value.trim().toLowerCase();
+  const loc = getLocationToken();
   const type = $("type").value;
   const hourFilter = $("slot").value ? Number($("slot").value) : null;
 
   const found = venues.filter((v) => {
     const matchesText = `${v.name} ${v.address} ${v.area}`.toLowerCase().includes(q);
+    const matchesLoc = !loc || `${v.address} ${v.area}`.toLowerCase().includes(loc);
     const matchesType = !type || v.type === type;
     const matchesHour = hourFilter === null || (hourFilter >= v.openHour && hourFilter < v.closeHour);
-    return matchesText && matchesType && matchesHour;
+    return matchesText && matchesLoc && matchesType && matchesHour;
   });
 
-  $("count").textContent = `${found.length} ${found.length === 1 ? "court" : "courts"} found`;
+  $("count").textContent = `${found.length} ${found.length === 1 ? "court" : "courts"} found${loc ? ` in "${loc}"` : ""}`;
 
   $("list").innerHTML =
     found
@@ -714,5 +770,44 @@ $("payNowBtn").addEventListener("click", () => {
   }, 900);
 });
 
+function initLocationFilter() {
+  const locInput = $("locationSearch");
+  const clearBtn = $("clearLocBtn");
+  const submitBtn = $("searchSubmitBtn");
+  if (!locInput) return;
+
+  const saved = window.QC_LOCATION && window.QC_LOCATION.get();
+  if (saved && saved.label && !locInput.value) locInput.value = saved.label;
+  syncClearLocBtn();
+
+  window.addEventListener("qc:location-updated", (e) => {
+    if (e.detail && e.detail.label && !locInput.value) {
+      locInput.value = e.detail.label;
+      syncClearLocBtn();
+      renderList();
+    }
+  });
+
+  locInput.addEventListener("input", () => { syncClearLocBtn(); renderList(); });
+  locInput.addEventListener("change", () => {
+    const val = locInput.value.trim();
+    if (window.QC_LOCATION) window.QC_LOCATION.save({ label: val, city: val.split(",")[0].trim(), asked: true, denied: false });
+    syncClearLocBtn();
+    renderList();
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      locInput.value = "";
+      if (window.QC_LOCATION) window.QC_LOCATION.save({ label: "", city: "", asked: true, denied: false });
+      syncClearLocBtn();
+      renderList();
+      locInput.focus();
+    });
+  }
+  if (submitBtn) submitBtn.addEventListener("click", renderList);
+}
+
 ["search", "type", "slot"].forEach((id) => $(id).addEventListener("input", renderList));
+initLocationFilter();
 renderList();
