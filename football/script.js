@@ -570,6 +570,8 @@ function openVenueModal(venue) {
   renderModalCarousel();
   $("viewDetails").classList.remove("hidden");
   $("viewBooking").classList.add("hidden");
+  $("viewReceipt")?.classList.add("hidden");
+  $("viewTicket")?.classList.add("hidden");
   modal.showModal();
 }
 
@@ -866,9 +868,85 @@ $("payNowBtn").addEventListener("click", () => {
     clearFreezeState();
     renderSlots();
     updateBill();
-    showToast(`Payment successful (${method})! Confirmed ${totalText} at ${activeVenue.name}.`);
+
+    const equipLabel = $("equipmentToggle").checked ? "Included (+₹500)" : "None";
+    const qrPayload = `QC|${bookingId}|${activeVenue.name}|${slotLabel}|${totalNum}`;
+    $("rcptId").textContent = bookingId;
+    $("rcptVenue").textContent = activeVenue.name;
+    $("rcptAddress").textContent = activeVenue.address;
+    $("rcptSlot").textContent = slotLabel;
+    $("rcptEquip").textContent = equipLabel;
+    $("rcptMethod").textContent = method;
+    $("rcptTotal").textContent = totalText;
+
+    $("ticketId").textContent = bookingId;
+    $("ticketVenue").textContent = activeVenue.name;
+    $("ticketSlot").textContent = slotLabel;
+    $("ticketTotal").textContent = totalText;
+    $("ticketCodeText").textContent = qrPayload;
+
+    const qrImg = $("ticketQrImg");
+    const qrCanvas = $("ticketQrCanvas");
+    qrImg.classList.remove("hidden");
+    qrCanvas.classList.add("hidden");
+    qrImg.onerror = () => {
+      qrImg.classList.add("hidden");
+      qrCanvas.classList.remove("hidden");
+      drawFallbackQr(qrCanvas, qrPayload);
+    };
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrPayload)}`;
+
+    $("viewBooking").classList.add("hidden");
+    $("viewTicket").classList.add("hidden");
+    $("viewReceipt").classList.remove("hidden");
+    showToast(`Payment successful (${method})! Receipt ${bookingId} generated.`);
   }, 900);
 });
+
+function drawFallbackQr(canvas, text) {
+  const ctx = canvas.getContext("2d");
+  const size = 21;
+  const cell = Math.floor(canvas.width / size);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#0f172a";
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const finder = (ox, oy) => {
+    for (let y = 0; y < 7; y++) {
+      for (let x = 0; x < 7; x++) {
+        const edge = x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4);
+        if (edge) ctx.fillRect((ox + x) * cell, (oy + y) * cell, cell, cell);
+      }
+    }
+  };
+  finder(0, 0);
+  finder(size - 7, 0);
+  finder(0, size - 7);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const inFinder = (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
+      if (inFinder) continue;
+      hash = Math.imul(hash ^ (x * 31 + y * 17), 16777619);
+      if ((hash >>> 0) % 2 === 0) ctx.fillRect(x * cell, y * cell, cell, cell);
+    }
+  }
+}
+
+$("openTicketBtn")?.addEventListener("click", () => {
+  $("viewReceipt").classList.add("hidden");
+  $("viewTicket").classList.remove("hidden");
+});
+$("backToReceiptBtn")?.addEventListener("click", () => {
+  $("viewTicket").classList.add("hidden");
+  $("viewReceipt").classList.remove("hidden");
+});
+$("closeReceiptBtn")?.addEventListener("click", () => modal.close());
+$("closeTicketBtn")?.addEventListener("click", () => modal.close());
+$("printTicketBtn")?.addEventListener("click", () => window.print());
 
 function initLocationFilter() {
   const locInput = $("locationSearch");

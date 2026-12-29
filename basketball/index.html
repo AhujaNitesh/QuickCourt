@@ -197,6 +197,64 @@
           </div>
         </div>
       </div>
+
+      <!-- Step 3: Booking Confirmed & Receipt -->
+      <div id="viewReceipt" class="modal-view hidden">
+        <div class="receipt-box">
+          <div class="receipt-header">
+            <div class="receipt-check">&#10003;</div>
+            <h3>Booking Confirmed!</h3>
+            <p class="booking-subtitle">Your turf slot is locked in and payment is verified.</p>
+            <span class="receipt-id-pill" id="rcptId">QC-0000</span>
+          </div>
+          <div class="receipt-rows">
+            <div class="receipt-row"><span>Venue</span><strong id="rcptVenue"></strong></div>
+            <div class="receipt-row"><span>Address</span><strong id="rcptAddress"></strong></div>
+            <div class="receipt-row"><span>Date &amp; Slot</span><strong id="rcptSlot"></strong></div>
+            <div class="receipt-row"><span>Equipments</span><strong id="rcptEquip">None</strong></div>
+            <div class="receipt-row"><span>Payment Method</span><strong id="rcptMethod">UPI</strong></div>
+            <div class="receipt-row total"><span>Total Paid</span><strong id="rcptTotal">₹0</strong></div>
+          </div>
+          <div class="modal-actions" style="margin-top:0;">
+            <button type="button" class="btn ghost" id="closeReceiptBtn">Done</button>
+            <button type="button" class="btn" id="openTicketBtn">View Ticket (QR)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Scannable QR Code Ticket -->
+      <div id="viewTicket" class="modal-view hidden">
+        <div class="booking-topbar">
+          <button type="button" class="btn ghost btn-sm" id="backToReceiptBtn">&#8592; Receipt</button>
+          <div>
+            <h3>Entry QR Ticket</h3>
+            <p class="booking-subtitle">Show this QR code to the turf owner at check-in.</p>
+          </div>
+        </div>
+        <div class="ticket-card">
+          <div class="ticket-top-row">
+            <span class="ticket-brand">QuickCourt &middot; Entry Pass</span>
+            <span class="ticket-valid-pill" id="ticketStatusPill">VALID PASS</span>
+          </div>
+          <h3 id="ticketVenue" style="font-size:1.35rem; margin-bottom:2px;"></h3>
+          <p class="booking-subtitle" id="ticketSlot"></p>
+          <div class="ticket-qr-wrap">
+            <img id="ticketQrImg" alt="Booking QR Code" />
+            <canvas id="ticketQrCanvas" width="190" height="190" class="hidden"></canvas>
+            <div class="ticket-code-str" id="ticketCodeText"></div>
+            <div class="ticket-hint">Owner scans this QR code in Owner Portal &rarr; Bookings</div>
+          </div>
+          <div class="receipt-rows" style="margin:10px 0 16px;">
+            <div class="receipt-row"><span>Ticket ID</span><strong id="ticketId"></strong></div>
+            <div class="receipt-row"><span>Player</span><strong>Ahuja Nitesh</strong></div>
+            <div class="receipt-row"><span>Amount Paid</span><strong id="ticketTotal"></strong></div>
+          </div>
+          <div class="modal-actions" style="margin-top:0;">
+            <button type="button" class="btn ghost" id="printTicketBtn">Print / Save</button>
+            <button type="button" class="btn" id="closeTicketBtn">Done</button>
+          </div>
+        </div>
+      </div>
     </div>
   </dialog>
 
