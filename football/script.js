@@ -851,6 +851,18 @@ $("payNowBtn").addEventListener("click", () => {
     });
 
     const totalText = $("billTotal").textContent;
+    const totalNum = Number(totalText.replace(/[^\d]/g, "")) || activeVenue.price * durationHours;
+    const firstHour = Math.min(...frozenHours);
+    const slotLabel = `${dateStr === todayStr() ? "Today" : dateStr}, ${formatHour(firstHour)}–${formatHour(firstHour + durationHours)}`;
+    const bookingId = "QC-" + String(Date.now()).slice(-4);
+    try {
+      const pList = JSON.parse(localStorage.getItem("quickcourt_player_bookings_v1") || "[]");
+      pList.unshift({ id: bookingId, playerName: "Ahuja Nitesh", location: activeVenue.area, venue: activeVenue.name, slot: slotLabel, date: dateStr, startHour: firstHour, pricePaid: totalNum, status: "Confirmed" });
+      localStorage.setItem("quickcourt_player_bookings_v1", JSON.stringify(pList));
+      const oList = JSON.parse(localStorage.getItem("quickcourt_owner_bookings_v1") || "[]");
+      oList.unshift({ id: bookingId, venue: activeVenue.name, slot: slotLabel, amount: totalNum, status: "Confirmed" });
+      localStorage.setItem("quickcourt_owner_bookings_v1", JSON.stringify(oList));
+    } catch {}
     clearFreezeState();
     renderSlots();
     updateBill();
