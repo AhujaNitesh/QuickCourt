@@ -737,8 +737,25 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
   body { background: #ffffff !important; }
   body > *:not(#player-ticket-modal) { display: none !important; }
   #player-ticket-modal { position: static !important; box-shadow: none !important; margin: 0 auto !important; background: #ffffff !important; color: #0f172a !important; }
-  #player-ticket-modal button { display: none !important; }
+  #player-ticket-modal button, #player-ticket-modal .pt-close-btn { display: none !important; }
+  .pt-pass-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+  .pt-notch { background: #ffffff !important; border-color: #cbd5e1 !important; }
 }
+#player-ticket-modal::backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(8px); }
+.pt-close-btn { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(15, 23, 42, 0.65); color: #fff; font-size: 1.15rem; cursor: pointer; display: grid; place-items: center; z-index: 2; }
+.pt-pass-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 14px; }
+.pt-pass-card { position: relative; width: 100%; background: #ffffff; color: #0f172a; border-radius: 22px; padding: 34px 24px 24px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28); overflow: hidden; }
+.pt-notch { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); width: 72px; height: 36px; border-radius: 0 0 36px 36px; background: #94a3b8; opacity: 0.45; }
+.pt-qr-box { position: relative; width: 205px; height: 205px; margin: 4px auto 16px; display: grid; place-items: center; }
+.pt-qr-box img { width: 205px; height: 205px; display: block; }
+.pt-qr-logo { position: absolute; width: 38px; height: 38px; border-radius: 10px; background: #0f172a; color: #fff; font-weight: 800; font-size: 0.85rem; display: grid; place-items: center; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22); }
+.pt-divider { border: 0; border-top: 2px dotted #cbd5e1; margin: 14px 0 16px; }
+.pt-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-bottom: 12px; }
+.pt-meta { display: flex; flex-direction: column; gap: 8px; }
+.pt-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.86rem; }
+.pt-row span { color: #64748b; }
+.pt-row strong { color: #0f172a; font-weight: 600; text-align: right; }
+.pt-dl-btn { width: 100%; border: 1px solid rgba(139, 108, 255, 0.28); background: #f8f5ff; color: #312e81; border-radius: 999px; padding: 12px 18px; font: 700 0.94rem inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16); }
 </style>
 </head>
 <body>
@@ -933,25 +950,25 @@ input:focus, select:focus, textarea:focus { border-color: #8b6cff; }
 
 <div class="toast" id="toast"></div>
 
-<dialog id="player-ticket-modal" style="margin:auto;border:1px solid var(--line);border-radius:20px;background:var(--white);color:var(--ink);padding:24px;width:min(92vw,440px);box-shadow:0 24px 60px rgba(15,23,42,.35);">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-    <span style="font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#4f46e5;">QuickCourt · Entry Pass</span>
-    <span class="pill-tag tag-confirmed" id="pt-status">VALID PASS</span>
-  </div>
-  <h3 id="pt-venue" style="font-size:1.25rem;margin-bottom:4px;"></h3>
-  <p id="pt-slot" style="font-size:.86rem;color:var(--muted);margin-bottom:14px;"></p>
-  <div style="background:#fff;padding:16px;border-radius:14px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:14px;">
-    <img id="pt-qr" alt="Ticket QR Code" style="width:185px;height:185px;display:block;" />
-    <div id="pt-code" style="font-family:ui-monospace,monospace;font-size:.75rem;color:#334155;font-weight:700;text-align:center;word-break:break-all;"></div>
-    <div style="font-size:.74rem;color:#64748b;">Show this QR to the turf owner at check-in</div>
-  </div>
-  <div style="display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:16px;">
-    <span style="color:var(--muted);">Amount Paid</span>
-    <strong id="pt-paid"></strong>
-  </div>
-  <div style="display:flex;justify-content:flex-end;gap:10px;">
-    <button type="button" class="btn btn-outline" onclick="window.print()">Print</button>
-    <button type="button" class="btn btn-dark" onclick="document.getElementById('player-ticket-modal').close()">Close</button>
+<dialog id="player-ticket-modal" style="margin:auto;border:0;background:transparent;padding:18px 8px 8px;width:min(92vw,376px);overflow:visible;">
+  <button type="button" class="pt-close-btn" aria-label="Close ticket" onclick="document.getElementById('player-ticket-modal').close()">&times;</button>
+  <div class="pt-pass-wrap">
+    <div class="pt-pass-card">
+      <div class="pt-notch"></div>
+      <div class="pt-qr-box">
+        <img id="pt-qr" alt="Ticket QR Code" />
+        <div class="pt-qr-logo">QC</div>
+      </div>
+      <hr class="pt-divider" />
+      <div class="pt-title" id="pt-venue"></div>
+      <div class="pt-meta">
+        <div class="pt-row"><span>Name</span><strong id="pt-player">Ahuja Nitesh</strong></div>
+        <div class="pt-row"><span>Slot</span><strong id="pt-slot"></strong></div>
+        <div class="pt-row"><span>Ticket ID</span><strong id="pt-code"></strong></div>
+        <div class="pt-row"><span>Paid</span><strong id="pt-paid"></strong></div>
+      </div>
+    </div>
+    <button type="button" class="pt-dl-btn" onclick="window.print()">&#9729;&#8595; Download</button>
   </div>
 </dialog>
 
@@ -1103,12 +1120,12 @@ function openPlayerTicket(id) {
   const b = bookings.find(x => x.id === id);
   if (!b) return;
   const payload = `QC|${b.id}|${b.venue}|${b.slot}|${b.pricePaid}`;
-  $("pt-status").textContent = b.status.toUpperCase();
   $("pt-venue").textContent = b.venue;
-  $("pt-slot").textContent = `${b.slot} · ${b.location || ""}`;
+  $("pt-player").textContent = b.playerName || profile.name || "Ahuja Nitesh";
+  $("pt-slot").textContent = b.slot;
   $("pt-paid").textContent = rupees(b.pricePaid);
-  $("pt-code").textContent = payload;
-  $("pt-qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(payload)}`;
+  $("pt-code").textContent = b.id;
+  $("pt-qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=${encodeURIComponent(payload)}`;
   $("player-ticket-modal").showModal();
 }
 

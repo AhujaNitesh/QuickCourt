@@ -231,28 +231,26 @@
             <p class="booking-subtitle">Show this QR code to the turf owner at check-in.</p>
           </div>
         </div>
-        <div class="ticket-card">
-          <div class="ticket-top-row">
-            <span class="ticket-brand">QuickCourt &middot; Entry Pass</span>
-            <span class="ticket-valid-pill" id="ticketStatusPill">VALID PASS</span>
+        <div class="pass-ticket-wrap">
+          <div class="pass-ticket">
+            <div class="pass-notch"></div>
+            <div class="pass-qr-box">
+              <img id="ticketQrImg" alt="Booking QR Code" />
+              <canvas id="ticketQrCanvas" width="210" height="210" class="hidden"></canvas>
+              <div class="pass-qr-logo">QC</div>
+            </div>
+            <hr class="pass-divider" />
+            <div class="pass-title" id="ticketVenue"></div>
+            <div class="pass-meta-grid">
+              <div class="pass-meta-row"><span>Name</span><strong>Ahuja Nitesh</strong></div>
+              <div class="pass-meta-row"><span>Slot</span><strong id="ticketSlot"></strong></div>
+              <div class="pass-meta-row"><span>Ticket ID</span><strong id="ticketId"></strong></div>
+              <div class="pass-meta-row"><span>Paid</span><strong id="ticketTotal"></strong></div>
+            </div>
+            <span id="ticketCodeText" class="hidden"></span>
+            <span id="ticketStatusPill" class="hidden">VALID PASS</span>
           </div>
-          <h3 id="ticketVenue" style="font-size:1.35rem; margin-bottom:2px;"></h3>
-          <p class="booking-subtitle" id="ticketSlot"></p>
-          <div class="ticket-qr-wrap">
-            <img id="ticketQrImg" alt="Booking QR Code" />
-            <canvas id="ticketQrCanvas" width="190" height="190" class="hidden"></canvas>
-            <div class="ticket-code-str" id="ticketCodeText"></div>
-            <div class="ticket-hint">Owner scans this QR code in Owner Portal &rarr; Bookings</div>
-          </div>
-          <div class="receipt-rows" style="margin:10px 0 16px;">
-            <div class="receipt-row"><span>Ticket ID</span><strong id="ticketId"></strong></div>
-            <div class="receipt-row"><span>Player</span><strong>Ahuja Nitesh</strong></div>
-            <div class="receipt-row"><span>Amount Paid</span><strong id="ticketTotal"></strong></div>
-          </div>
-          <div class="modal-actions" style="margin-top:0;">
-            <button type="button" class="btn ghost" id="printTicketBtn">Print / Save</button>
-            <button type="button" class="btn" id="closeTicketBtn">Done</button>
-          </div>
+          <button type="button" class="pass-download-btn" id="printTicketBtn">&#9729;&#8595; Download</button>
         </div>
       </div>
     </div>
