@@ -257,6 +257,25 @@ function formatHour(h) {
   return `${h12}:00 ${period}`;
 }
 
+const SPORT_PHOTOS = [
+  "../assets/sports-photos/01-football-bandra-west-1.jpg",
+  "../assets/sports-photos/01-football-bandra-west-2.jpg",
+  "../assets/sports-photos/01-football-bandra-west-3.jpg",
+  "../assets/sports-photos/01-football-bandra-west-4.jpg",
+  "../assets/sports-photos/02-football-kalyan-west-thane-1.jpg",
+  "../assets/sports-photos/02-football-kalyan-west-thane-2.jpg",
+  "../assets/sports-photos/02-football-kalyan-west-thane-3.jpg",
+  "../assets/sports-photos/02-football-kalyan-west-thane-4.jpg"
+];
+function pickRandomPhotos(pool, count = 4) {
+  const copy = [...pool];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, count);
+}
+
 const venues = [
   {
     id: "floodlight-5s",
@@ -270,12 +289,7 @@ const venues = [
     openHour: 11,
     closeHour: 19,
     amenities: ["LED Floodlights", "FIFA Quality Turf", "Drinking Water", "Parking", "Washroom"],
-    images: [
-      "../assets/pitches/pitch-2.jpg",
-      "../assets/footballframes/ezgif-frame-001.jpg",
-      "../assets/footballframes/ezgif-frame-135.jpg",
-      "../assets/footballframes/ezgif-frame-170.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [14] },
     blockedByDate: { [todayStr()]: [16] }
   },
@@ -291,11 +305,7 @@ const venues = [
     openHour: 11,
     closeHour: 22,
     amenities: ["Pro Floodlights", "Changing Rooms", "Dugout Bench", "Parking", "First Aid"],
-    images: [
-      "../assets/footballframes/ezgif-frame-170.jpg",
-      "../assets/pitches/pitch-2.jpg",
-      "../assets/footballframes/ezgif-frame-001.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [18, 19] },
     blockedByDate: { [todayStr()]: [15] }
   },
@@ -311,12 +321,7 @@ const venues = [
     openHour: 10,
     closeHour: 21,
     amenities: ["Stadium Floodlights", "Locker Rooms", "Scoreboard", "Cafeteria", "Free Parking"],
-    images: [
-      "../assets/footballframes/ezgif-frame-135.jpg",
-      "../assets/footballframes/ezgif-frame-001.jpg",
-      "../assets/footballframes/ezgif-frame-075.jpg",
-      "../assets/footballframes/ezgif-frame-186.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [17] },
     blockedByDate: { [todayStr()]: [13] }
   },
@@ -332,11 +337,7 @@ const venues = [
     openHour: 11,
     closeHour: 19,
     amenities: ["Cushioned Turf", "Floodlights", "Water Cooler", "Washroom"],
-    images: [
-      "../assets/footballframes/ezgif-frame-060.jpg",
-      "../assets/footballframes/ezgif-frame-001.jpg",
-      "../assets/footballframes/ezgif-frame-170.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [15] },
     blockedByDate: {}
   },
@@ -352,11 +353,7 @@ const venues = [
     openHour: 9,
     closeHour: 21,
     amenities: ["Full 11v11 Pitch", "Floodlights", "Showers", "Parking", "Spectator Stand"],
-    images: [
-      "../assets/footballframes/ezgif-frame-186.jpg",
-      "../assets/footballframes/ezgif-frame-045.jpg",
-      "../assets/footballframes/ezgif-frame-135.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [16, 17] },
     blockedByDate: { [todayStr()]: [14] }
   },
@@ -372,11 +369,7 @@ const venues = [
     openHour: 11,
     closeHour: 22,
     amenities: ["LED Floodlights", "Coastal Breeze Turf", "Parking", "Washroom"],
-    images: [
-      "../assets/pitches/pitch-2.jpg",
-      "../assets/footballframes/ezgif-frame-001.jpg",
-      "../assets/footballframes/ezgif-frame-135.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [18] },
     blockedByDate: {}
   },
@@ -392,11 +385,7 @@ const venues = [
     openHour: 10,
     closeHour: 22,
     amenities: ["FIFA Quality Turf", "Dugout Bench", "Drinking Water", "Parking"],
-    images: [
-      "../assets/footballframes/ezgif-frame-170.jpg",
-      "../assets/pitches/pitch-2.jpg",
-      "../assets/footballframes/ezgif-frame-001.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [19] },
     blockedByDate: { [todayStr()]: [15] }
   },
@@ -412,11 +401,7 @@ const venues = [
     openHour: 11,
     closeHour: 23,
     amenities: ["Pro Floodlights", "Changing Rooms", "Parking", "Cafeteria"],
-    images: [
-      "../assets/footballframes/ezgif-frame-001.jpg",
-      "../assets/pitches/pitch-2.jpg",
-      "../assets/footballframes/ezgif-frame-170.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [20] },
     blockedByDate: {}
   }

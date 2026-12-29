@@ -510,9 +510,11 @@
                 <label for="v-sport">Sport</label>
                 <select id="v-sport">
                   <option>Turf football</option>
+                  <option>Box cricket</option>
+                  <option>Pickleball</option>
+                  <option>Basketball</option>
                   <option>Badminton</option>
                   <option>Table tennis</option>
-                  <option>Box cricket</option>
                 </select>
               </div>
               <div class="form-group">
@@ -529,6 +531,11 @@
                 <label for="v-hours">Operating hours</label>
                 <input id="v-hours" type="text" placeholder="6:00 AM – 11:00 PM" required />
               </div>
+            </div>
+            <div class="form-group">
+              <label for="v-images">Venue photos (optional &mdash; adds 4 default sport photos if none uploaded)</label>
+              <input id="v-images" type="file" accept="image/*" multiple />
+              <div id="v-images-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
             </div>
             <button type="submit" class="btn btn-green" style="width:100%;">Submit for admin review</button>
           </form>
@@ -865,11 +872,13 @@
       document.getElementById("owner-venues-grid").innerHTML = venues.map(v => {
         const cls = v.status === "approved" ? "tag-live" : v.status === "pending" ? "tag-review" : "tag-rejected";
         const label = v.status === "approved" ? "Live" : v.status === "pending" ? "In review" : "Rejected";
+        const imgs = Array.isArray(v.images) && v.images.length ? v.images : pickDefaultVenueImages(v.sport);
         return `
           <article class="venue-card">
+            <img src="${imgs[0]}" alt="${v.name}" style="width:100%;height:140px;object-fit:cover;border-radius:12px;margin-bottom:10px;border:1px solid var(--line);" />
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span class="pill-tag ${cls}">${label}</span>
-              <span style="font-size:0.78rem; color:var(--muted);">${v.id}</span>
+              <span style="font-size:0.78rem; color:var(--muted);">${v.id} &middot; ${imgs.length} photos</span>
             </div>
             <h3>${v.name}</h3>
             <p class="venue-meta">${v.location} &middot; ${v.sport}</p>
@@ -911,45 +920,95 @@
       `).join("");
     }
 
+    const DEFAULT_SPORT_IMAGES = {
+      "Turf football": [
+        "assets/sports-photos/01-football-bandra-west-1.jpg",
+        "assets/sports-photos/01-football-bandra-west-2.jpg",
+        "assets/sports-photos/02-football-kalyan-west-thane-1.jpg",
+        "assets/sports-photos/02-football-kalyan-west-thane-2.jpg"
+      ],
+      "Box cricket": [
+        "assets/sports-photos/03-cricket-churchgate-marine-drive-1.jpg",
+        "assets/sports-photos/03-cricket-churchgate-marine-drive-2.jpg",
+        "assets/sports-photos/04-cricket-kalyan-east-thane-1.jpg",
+        "assets/sports-photos/04-cricket-kalyan-east-thane-2.jpg"
+      ],
+      "Pickleball": [
+        "assets/sports-photos/05-pickleball-juhu-santacruz-1.jpg",
+        "assets/sports-photos/05-pickleball-juhu-santacruz-2.jpg",
+        "assets/sports-photos/06-pickleball-kalyan-east-thane-1.jpg",
+        "assets/sports-photos/06-pickleball-kalyan-east-thane-2.jpg"
+      ],
+      "Basketball": [
+        "assets/sports-photos/07-basketball-andheri-west-1.jpg",
+        "assets/sports-photos/07-basketball-andheri-west-2.jpg",
+        "assets/sports-photos/08-basketball-kalyan-west-thane-1.jpg",
+        "assets/sports-photos/08-basketball-kalyan-west-thane-2.jpg"
+      ]
+    };
+
+    function pickDefaultVenueImages(sport) {
+      const s = String(sport || "").toLowerCase();
+      let pool = DEFAULT_SPORT_IMAGES["Turf football"];
+      if (s.includes("cricket")) pool = DEFAULT_SPORT_IMAGES["Box cricket"];
+      else if (s.includes("pickle")) pool = DEFAULT_SPORT_IMAGES["Pickleball"];
+      else if (s.includes("basket")) pool = DEFAULT_SPORT_IMAGES["Basketball"];
+      const copy = [...pool];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, 4);
+    }
+
+    let uploadedVenueImages = [];
+    document.getElementById("v-images").addEventListener("change", async (e) => {
+      const files = [...(e.target.files || [])].slice(0, 6);
+      const preview = document.getElementById("v-images-preview");
+      uploadedVenueImages = [];
+      preview.innerHTML = "";
+      for (const file of files) {
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => resolve("");
+          reader.readAsDataURL(file);
+        });
+        if (dataUrl) {
+          uploadedVenueImages.push(dataUrl);
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.alt = file.name;
+          img.style.cssText = "width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);";
+          preview.appendChild(img);
+        }
+      }
+    });
+
     document.getElementById("submit-venue-form").addEventListener("submit", e => {
       e.preventDefault();
+      const sport = document.getElementById("v-sport").value;
+      const venueImages = uploadedVenueImages.length ? [...uploadedVenueImages] : pickDefaultVenueImages(sport);
       const newVenue = {
         id: `QC-V${Math.floor(110 + Math.random() * 880)}`,
         name: document.getElementById("v-name").value.trim(),
         location: document.getElementById("v-loc").value.trim(),
-        sport: document.getElementById("v-sport").value,
+        sport,
         courts: document.getElementById("v-courts").value.trim(),
         rate: document.getElementById("v-rate").value.trim(),
         hours: document.getElementById("v-hours").value.trim(),
-        submitted: "28 Dec 2026",
+        images: venueImages,
+        submitted: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
         status: "pending",
         note: ""
       };
       venues.unshift(newVenue);
       localStorage.setItem(VENUE_STORAGE_KEY, JSON.stringify(venues));
+      uploadedVenueImages = [];
+      document.getElementById("v-images-preview").innerHTML = "";
       e.target.reset();
-      showToast(`${newVenue.name} submitted to Admin Requests!`);
-      (() => {
-      const tb = document.getElementById("theme");
-      function applyTheme(mode) {
-        const next = mode === "dark" ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", next);
-        try { localStorage.setItem("qc-theme", next); } catch {}
-        if (tb) {
-          tb.textContent = next === "dark" ? "☀" : "☾";
-          tb.setAttribute("aria-label", next === "dark" ? "Switch to light theme" : "Switch to dark theme");
-        }
-      }
-      let saved = "light";
-      try { saved = localStorage.getItem("qc-theme") || "light"; } catch {}
-      applyTheme(saved);
-      if (tb) tb.addEventListener("click", () => {
-        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-        applyTheme(cur === "dark" ? "light" : "dark");
-      });
-    })();
-
-    renderAll();
+      showToast(`${newVenue.name} submitted with ${venueImages.length} photos!`);
+      renderAll();
     });
 
     function parseQrPayload(raw) {

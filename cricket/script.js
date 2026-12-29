@@ -257,6 +257,25 @@ function formatHour(h) {
   return `${h12}:00 ${period}`;
 }
 
+const SPORT_PHOTOS = [
+  "../assets/sports-photos/03-cricket-churchgate-marine-drive-1.jpg",
+  "../assets/sports-photos/03-cricket-churchgate-marine-drive-2.jpg",
+  "../assets/sports-photos/03-cricket-churchgate-marine-drive-3.jpg",
+  "../assets/sports-photos/03-cricket-churchgate-marine-drive-4.jpg",
+  "../assets/sports-photos/04-cricket-kalyan-east-thane-1.jpg",
+  "../assets/sports-photos/04-cricket-kalyan-east-thane-2.jpg",
+  "../assets/sports-photos/04-cricket-kalyan-east-thane-3.jpg",
+  "../assets/sports-photos/04-cricket-kalyan-east-thane-4.jpg"
+];
+function pickRandomPhotos(pool, count = 4) {
+  const copy = [...pool];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, count);
+}
+
 const venues = [
   {
     id: "boundary-box",
@@ -270,11 +289,7 @@ const venues = [
     openHour: 11,
     closeHour: 19,
     amenities: ["LED Floodlights", "High-Net Enclosure", "Drinking Water", "Parking", "Washroom"],
-    images: [
-      "../assets/pitches/cricket-1.jpg",
-      "../assets/pitches/cricket-2.jpg",
-      "../assets/cricketframes/ezgif-frame-001.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [14] },
     blockedByDate: { [todayStr()]: [16] }
   },
@@ -290,11 +305,7 @@ const venues = [
     openHour: 11,
     closeHour: 22,
     amenities: ["Bowling Machine", "Astroturf Strip", "Floodlights", "Parking", "First Aid"],
-    images: [
-      "../assets/pitches/cricket-2.jpg",
-      "../assets/cricketframes/ezgif-frame-030.jpg",
-      "../assets/pitches/cricket-1.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [18] },
     blockedByDate: { [todayStr()]: [15] }
   },
@@ -310,11 +321,7 @@ const venues = [
     openHour: 10,
     closeHour: 21,
     amenities: ["Stadium Floodlights", "Changing Rooms", "Digital Scoreboard", "Cafeteria", "Free Parking"],
-    images: [
-      "../assets/cricketframes/ezgif-frame-001.jpg",
-      "../assets/pitches/cricket-1.jpg",
-      "../assets/pitches/cricket-2.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [17] },
     blockedByDate: { [todayStr()]: [13] }
   },
@@ -330,11 +337,7 @@ const venues = [
     openHour: 11,
     closeHour: 19,
     amenities: ["Cushioned Turf", "Floodlights", "Water Cooler", "Washroom"],
-    images: [
-      "../assets/pitches/cricket-1.jpg",
-      "../assets/cricketframes/ezgif-frame-050.jpg",
-      "../assets/pitches/cricket-2.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [15] },
     blockedByDate: {}
   },
@@ -350,7 +353,7 @@ const venues = [
     openHour: 11,
     closeHour: 22,
     amenities: ["LED Floodlights", "High-Net Enclosure", "Drinking Water", "Parking"],
-    images: ["../assets/pitches/cricket-1.jpg", "../assets/pitches/cricket-2.jpg", "../assets/cricketframes/ezgif-frame-001.jpg"],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [18] },
     blockedByDate: {}
   },
@@ -366,7 +369,7 @@ const venues = [
     openHour: 10,
     closeHour: 21,
     amenities: ["Bowling Machine", "Astroturf Strip", "Floodlights", "Parking"],
-    images: ["../assets/pitches/cricket-2.jpg", "../assets/cricketframes/ezgif-frame-030.jpg", "../assets/pitches/cricket-1.jpg"],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [17] },
     blockedByDate: {}
   },
@@ -382,7 +385,7 @@ const venues = [
     openHour: 11,
     closeHour: 23,
     amenities: ["Stadium Floodlights", "Changing Rooms", "Cafeteria", "Parking"],
-    images: ["../assets/cricketframes/ezgif-frame-001.jpg", "../assets/pitches/cricket-1.jpg", "../assets/pitches/cricket-2.jpg"],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [19] },
     blockedByDate: {}
   }

@@ -257,6 +257,25 @@ function formatHour(h) {
   return `${h12}:00 ${period}`;
 }
 
+const SPORT_PHOTOS = [
+  "../assets/sports-photos/07-basketball-andheri-west-1.jpg",
+  "../assets/sports-photos/07-basketball-andheri-west-2.jpg",
+  "../assets/sports-photos/07-basketball-andheri-west-3.jpg",
+  "../assets/sports-photos/07-basketball-andheri-west-4.jpg",
+  "../assets/sports-photos/08-basketball-kalyan-west-thane-1.jpg",
+  "../assets/sports-photos/08-basketball-kalyan-west-thane-2.jpg",
+  "../assets/sports-photos/08-basketball-kalyan-west-thane-3.jpg",
+  "../assets/sports-photos/08-basketball-kalyan-west-thane-4.jpg"
+];
+function pickRandomPhotos(pool, count = 4) {
+  const copy = [...pool];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, count);
+}
+
 const venues = [
   {
     id: "blacktop-arena",
@@ -270,11 +289,7 @@ const venues = [
     openHour: 11,
     closeHour: 19,
     amenities: ["LED Floodlights", "Tempered Backboards", "Drinking Water", "Parking", "Washroom"],
-    images: [
-      "../assets/pitches/basketball-1.jpg",
-      "../assets/basketballframes/ezgif-frame-001.jpg",
-      "../assets/basketballframes/ezgif-frame-060.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [14] },
     blockedByDate: { [todayStr()]: [16] }
   },
@@ -290,11 +305,7 @@ const venues = [
     openHour: 11,
     closeHour: 22,
     amenities: ["Maple Hardwood", "Air Conditioning", "Shot Clocks", "Locker Rooms", "First Aid"],
-    images: [
-      "../assets/basketballframes/ezgif-frame-096.jpg",
-      "../assets/pitches/basketball-1.jpg",
-      "../assets/basketballframes/ezgif-frame-030.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [18] },
     blockedByDate: { [todayStr()]: [15] }
   },
@@ -310,11 +321,7 @@ const venues = [
     openHour: 10,
     closeHour: 21,
     amenities: ["Breakaway Rims", "Arena Floodlights", "Scoreboard", "Cafeteria", "Free Parking"],
-    images: [
-      "../assets/pitches/basketball-1.jpg",
-      "../assets/basketballframes/ezgif-frame-060.jpg",
-      "../assets/basketballframes/ezgif-frame-096.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [17] },
     blockedByDate: { [todayStr()]: [13] }
   },
@@ -330,11 +337,7 @@ const venues = [
     openHour: 11,
     closeHour: 19,
     amenities: ["Pro Cushion Surface", "Floodlights", "Water Cooler", "Washroom"],
-    images: [
-      "../assets/basketballframes/ezgif-frame-001.jpg",
-      "../assets/pitches/basketball-1.jpg",
-      "../assets/basketballframes/ezgif-frame-096.jpg"
-    ],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [15] },
     blockedByDate: {}
   },
@@ -350,7 +353,7 @@ const venues = [
     openHour: 11,
     closeHour: 22,
     amenities: ["Maple Hardwood", "Air Conditioning", "Shot Clocks", "Parking"],
-    images: ["../assets/pitches/basketball-1.jpg", "../assets/basketballframes/ezgif-frame-001.jpg", "../assets/basketballframes/ezgif-frame-060.jpg"],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [18] },
     blockedByDate: {}
   },
@@ -366,7 +369,7 @@ const venues = [
     openHour: 10,
     closeHour: 22,
     amenities: ["LED Floodlights", "Tempered Backboards", "Drinking Water", "Parking"],
-    images: ["../assets/basketballframes/ezgif-frame-001.jpg", "../assets/pitches/basketball-1.jpg", "../assets/basketballframes/ezgif-frame-096.jpg"],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [19] },
     blockedByDate: {}
   },
@@ -382,7 +385,7 @@ const venues = [
     openHour: 11,
     closeHour: 23,
     amenities: ["Arena Floodlights", "Locker Rooms", "Scoreboard", "Free Parking"],
-    images: ["../assets/basketballframes/ezgif-frame-096.jpg", "../assets/pitches/basketball-1.jpg", "../assets/basketballframes/ezgif-frame-030.jpg"],
+    images: pickRandomPhotos(SPORT_PHOTOS, 4),
     bookedByDate: { [todayStr()]: [20] },
     blockedByDate: {}
   }
