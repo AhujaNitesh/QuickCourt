@@ -263,6 +263,8 @@ const venues = [
     name: "Kitchen Line Club",
     address: "11 Station Road, Gauripada, Kalyan West",
     area: "Station Road",
+    lat: 19.2437,
+    lon: 73.1282,
     type: "Indoor court",
     price: 800,
     openHour: 11,
@@ -281,6 +283,8 @@ const venues = [
     name: "Dink & Drive Arena",
     address: "24 College Road, Near Sports Complex, Kalyan",
     area: "College Road",
+    lat: 19.2392,
+    lon: 73.1348,
     type: "Covered arena",
     price: 700,
     openHour: 11,
@@ -299,6 +303,8 @@ const venues = [
     name: "Floodlight Paddle Courts",
     address: "Plot 6, Market Yard Ring Road, Kalyan East",
     area: "Market Yard",
+    lat: 19.2325,
+    lon: 73.1442,
     type: "Outdoor court",
     price: 600,
     openHour: 10,
@@ -317,6 +323,8 @@ const venues = [
     name: "Smash Rally Hall",
     address: "Lake View Promenade, Sector 4, Thane",
     area: "Lake View",
+    lat: 19.2183,
+    lon: 72.9781,
     type: "Indoor court",
     price: 900,
     openHour: 11,
@@ -335,6 +343,8 @@ const venues = [
     name: "Adyar Dink Club",
     address: "42 Gandhi Nagar, Adyar, Chennai",
     area: "Chennai",
+    lat: 13.0068,
+    lon: 80.2565,
     type: "Indoor court",
     price: 850,
     openHour: 11,
@@ -349,6 +359,8 @@ const venues = [
     name: "OMR Paddle Arena",
     address: "Rajiv Gandhi Salai, Sholinganallur, Chennai",
     area: "Chennai",
+    lat: 12.9010,
+    lon: 80.2279,
     type: "Covered arena",
     price: 750,
     openHour: 10,
@@ -363,6 +375,8 @@ const venues = [
     name: "Juhu Kitchen Courts",
     address: "Juhu Tara Road, Santacruz West, Mumbai",
     area: "Mumbai",
+    lat: 19.0988,
+    lon: 72.8264,
     type: "Outdoor court",
     price: 900,
     openHour: 11,
@@ -504,7 +518,15 @@ function openVenueModal(venue) {
   $("modalPrice").textContent = `₹${venue.price}/hr`;
   $("modalHours").textContent = `Open ${formatHour(venue.openHour)} – ${formatHour(venue.closeHour)}`;
   $("modalAmenities").innerHTML = venue.amenities.map((a) => `<span class="amenity-chip">${a}</span>`).join("");
-  $("modalDirections").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.name + ", " + venue.address)}`;
+  const lat = venue.lat ?? 19.0760;
+  const lon = venue.lon ?? 72.8777;
+  const dLon = 0.012;
+  const dLat = 0.008;
+  const bbox = `${(lon - dLon).toFixed(4)},${(lat - dLat).toFixed(4)},${(lon + dLon).toFixed(4)},${(lat + dLat).toFixed(4)}`;
+  $("modalDirections").href = `https://www.openstreetmap.org/directions?to=${lat}%2C${lon}`;
+  if ($("modalMap")) {
+    $("modalMap").src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`;
+  }
 
   renderModalCarousel();
   $("viewDetails").classList.remove("hidden");

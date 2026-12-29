@@ -263,6 +263,8 @@ const venues = [
     name: "Floodlight 5s Cage",
     address: "14 Station Road, Gauripada, Kalyan West",
     area: "Station Road",
+    lat: 19.2437,
+    lon: 73.1282,
     type: "5-a-side",
     price: 1200,
     openHour: 11,
@@ -282,6 +284,8 @@ const venues = [
     name: "North Stand Arena",
     address: "22 College Road, Near Sports Complex, Kalyan",
     area: "College Road",
+    lat: 19.2392,
+    lon: 73.1348,
     type: "7-a-side",
     price: 1800,
     openHour: 11,
@@ -300,6 +304,8 @@ const venues = [
     name: "Matchday Stadium Turf",
     address: "Plot 8, Market Yard Ring Road, Kalyan East",
     area: "Market Yard",
+    lat: 19.2325,
+    lon: 73.1442,
     type: "Full pitch",
     price: 3200,
     openHour: 10,
@@ -319,6 +325,8 @@ const venues = [
     name: "Box-to-Box Turf",
     address: "Lake View Promenade, Sector 4, Thane",
     area: "Lake View",
+    lat: 19.2183,
+    lon: 72.9781,
     type: "5-a-side",
     price: 1100,
     openHour: 11,
@@ -337,6 +345,8 @@ const venues = [
     name: "Green Pitch Ground",
     address: "Highway Junction Sports Park, Bhiwandi Bypass",
     area: "Highway Junction",
+    lat: 19.2813,
+    lon: 73.0483,
     type: "Full pitch",
     price: 2800,
     openHour: 9,
@@ -355,6 +365,8 @@ const venues = [
     name: "Marina Turf Club",
     address: "19 Besant Avenue, Adyar, Chennai",
     area: "Chennai",
+    lat: 13.0012,
+    lon: 80.2667,
     type: "5-a-side",
     price: 1300,
     openHour: 11,
@@ -373,6 +385,8 @@ const venues = [
     name: "Anna Nagar Kickoff Arena",
     address: "2nd Avenue, Anna Nagar West, Chennai",
     area: "Chennai",
+    lat: 13.0850,
+    lon: 80.2101,
     type: "7-a-side",
     price: 1900,
     openHour: 10,
@@ -391,6 +405,8 @@ const venues = [
     name: "Bandra Bay Turf",
     address: "Carter Road Promenade, Bandra West, Mumbai",
     area: "Mumbai",
+    lat: 19.0626,
+    lon: 72.8214,
     type: "5-a-side",
     price: 1600,
     openHour: 11,
@@ -541,7 +557,15 @@ function openVenueModal(venue) {
   $("modalPrice").textContent = `₹${venue.price}/hr`;
   $("modalHours").textContent = `Open ${formatHour(venue.openHour)} – ${formatHour(venue.closeHour)}`;
   $("modalAmenities").innerHTML = venue.amenities.map((a) => `<span class="amenity-chip">${a}</span>`).join("");
-  $("modalDirections").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.name + ", " + venue.address)}`;
+  const lat = venue.lat ?? 19.0760;
+  const lon = venue.lon ?? 72.8777;
+  const dLon = 0.012;
+  const dLat = 0.008;
+  const bbox = `${(lon - dLon).toFixed(4)},${(lat - dLat).toFixed(4)},${(lon + dLon).toFixed(4)},${(lat + dLat).toFixed(4)}`;
+  $("modalDirections").href = `https://www.openstreetmap.org/directions?to=${lat}%2C${lon}`;
+  if ($("modalMap")) {
+    $("modalMap").src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`;
+  }
 
   renderModalCarousel();
   $("viewDetails").classList.remove("hidden");

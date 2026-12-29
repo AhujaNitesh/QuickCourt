@@ -263,6 +263,8 @@ const venues = [
     name: "Boundary Box Arena",
     address: "18 Station Road, Gauripada, Kalyan West",
     area: "Station Road",
+    lat: 19.2437,
+    lon: 73.1282,
     type: "Box cricket",
     price: 900,
     openHour: 11,
@@ -281,6 +283,8 @@ const venues = [
     name: "Cover Drive Nets",
     address: "9 College Road, Near Sports Complex, Kalyan",
     area: "College Road",
+    lat: 19.2392,
+    lon: 73.1348,
     type: "Practice nets",
     price: 450,
     openHour: 11,
@@ -299,6 +303,8 @@ const venues = [
     name: "Floodlight Sports Turf",
     address: "Plot 12, Market Yard Ring Road, Kalyan East",
     area: "Market Yard",
+    lat: 19.2325,
+    lon: 73.1442,
     type: "Full turf",
     price: 1500,
     openHour: 10,
@@ -317,6 +323,8 @@ const venues = [
     name: "Yorker Yard",
     address: "Lake View Promenade, Sector 4, Thane",
     area: "Lake View",
+    lat: 19.2183,
+    lon: 72.9781,
     type: "Box cricket",
     price: 800,
     openHour: 11,
@@ -335,6 +343,8 @@ const venues = [
     name: "Chepauk Box Cricket",
     address: "12 Wallajah Road, Triplicane, Chennai",
     area: "Chennai",
+    lat: 13.0627,
+    lon: 80.2793,
     type: "Box cricket",
     price: 950,
     openHour: 11,
@@ -349,6 +359,8 @@ const venues = [
     name: "Velachery Cricket Nets",
     address: "100 Feet Bypass Road, Velachery, Chennai",
     area: "Chennai",
+    lat: 12.9791,
+    lon: 80.2185,
     type: "Practice nets",
     price: 500,
     openHour: 10,
@@ -363,6 +375,8 @@ const venues = [
     name: "Marine Drive Box Turf",
     address: "Nariman Point Sports Deck, Churchgate, Mumbai",
     area: "Mumbai",
+    lat: 18.9256,
+    lon: 72.8242,
     type: "Box cricket",
     price: 1300,
     openHour: 11,
@@ -504,7 +518,15 @@ function openVenueModal(venue) {
   $("modalPrice").textContent = `₹${venue.price}/hr`;
   $("modalHours").textContent = `Open ${formatHour(venue.openHour)} – ${formatHour(venue.closeHour)}`;
   $("modalAmenities").innerHTML = venue.amenities.map((a) => `<span class="amenity-chip">${a}</span>`).join("");
-  $("modalDirections").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.name + ", " + venue.address)}`;
+  const lat = venue.lat ?? 19.0760;
+  const lon = venue.lon ?? 72.8777;
+  const dLon = 0.012;
+  const dLat = 0.008;
+  const bbox = `${(lon - dLon).toFixed(4)},${(lat - dLat).toFixed(4)},${(lon + dLon).toFixed(4)},${(lat + dLat).toFixed(4)}`;
+  $("modalDirections").href = `https://www.openstreetmap.org/directions?to=${lat}%2C${lon}`;
+  if ($("modalMap")) {
+    $("modalMap").src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`;
+  }
 
   renderModalCarousel();
   $("viewDetails").classList.remove("hidden");

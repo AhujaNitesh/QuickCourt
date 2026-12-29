@@ -97,26 +97,35 @@
         </div>
 
         <div class="modal-body">
-          <div class="modal-header-row">
-            <div>
-              <span class="modal-format" id="modalFormat"></span>
-              <h3 id="modalTitle"></h3>
-              <p class="modal-address" id="modalAddress"></p>
-            </div>
-            <div class="modal-price-box">
-              <span class="modal-price" id="modalPrice"></span>
-              <span class="modal-hours" id="modalHours"></span>
-            </div>
-          </div>
+          <div class="modal-detail-grid">
+            <div class="modal-info-col">
+              <div class="modal-header-row">
+                <div>
+                  <span class="modal-format" id="modalFormat"></span>
+                  <h3 id="modalTitle"></h3>
+                  <p class="modal-address" id="modalAddress"></p>
+                </div>
+                <div class="modal-price-box">
+                  <span class="modal-price" id="modalPrice"></span>
+                  <span class="modal-hours" id="modalHours"></span>
+                </div>
+              </div>
 
-          <div class="modal-section">
-            <h4>Amenities provided</h4>
-            <div class="amenities-list" id="modalAmenities"></div>
-          </div>
+              <div class="modal-section">
+                <h4>Amenities provided</h4>
+                <div class="amenities-list" id="modalAmenities"></div>
+              </div>
+            </div>
 
-          <div class="modal-actions">
-            <a id="modalDirections" class="btn ghost" href="#" target="_blank" rel="noopener noreferrer">Directions</a>
-            <button type="button" class="btn" id="openBookingBtn">Book a Slot</button>
+            <div class="modal-map-col">
+              <div class="map-embed-box">
+                <iframe id="modalMap" title="Venue location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+              </div>
+              <div class="modal-actions" style="margin-top:0;">
+                <a id="modalDirections" class="btn ghost" href="#" target="_blank" rel="noopener noreferrer">Directions</a>
+                <button type="button" class="btn" id="openBookingBtn">Book a Slot</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
