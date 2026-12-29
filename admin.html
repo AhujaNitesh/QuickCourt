@@ -12,6 +12,12 @@
 :root[data-theme="dark"]{color-scheme:dark;--ink:#eaf3ff;--muted:#93a6c4;--line:rgba(147,166,196,.22);--white:rgba(9,17,36,.92);--lavender:#8b6cff;--lavender-soft:rgba(139,108,255,.18);--green:#34d399;--green-soft:rgba(16,185,129,.16);--danger:#f87171;--danger-soft:rgba(239,68,68,.16);--amber:#fbbf24;--amber-soft:rgba(245,158,11,.16)}
 :root[data-theme="dark"] body{background:#040916;color:#eaf3ff}
 :root[data-theme="dark"] .inner-canvas,:root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .venue-card,:root[data-theme="dark"] .request-card,:root[data-theme="dark"] .pill-nav{background:rgba(9,17,36,.92);color:#eaf3ff}
+:root[data-theme="dark"] .btn-outline{background:rgba(15,27,54,.9);color:#eaf3ff;border-color:rgba(139,108,255,.38)}
+:root[data-theme="dark"] .btn-outline:hover{background:rgba(30,48,92,.95);color:#ffffff;border-color:rgba(139,108,255,.75)}
+:root[data-theme="dark"] .btn-danger{background:rgba(239,68,68,.14);color:#fca5a5;border-color:rgba(239,68,68,.4)}
+:root[data-theme="dark"] .btn-danger:hover{background:rgba(239,68,68,.24);color:#ffffff}
+:root[data-theme="dark"] .nav-btn.active .badge{background:rgba(255,255,255,.22);color:#ffffff}
+:root[data-theme="dark"] .toast{background:#eaf3ff;color:#040916}
 :root[data-theme="dark"] .specs-row,:root[data-theme="dark"] textarea{background:rgba(15,27,54,.9);color:#eaf3ff}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;min-height:100vh}
@@ -84,6 +90,18 @@ textarea:focus{border-color:var(--ink)}
 .vbar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
 .vbar-val{font-size:.74rem;font-weight:700;color:var(--ink);animation:fadeIn .45s ease backwards;animation-delay:calc(var(--i,0) * 70ms + 200ms)}
 .vbar-fill{width:100%;max-width:38px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#4cc9f0,#8b6cff);min-height:6px;transform-origin:bottom;animation:growY .75s var(--spring) backwards;animation-delay:calc(var(--i,0) * 70ms)}
+.profile-wrap{position:relative;margin-right:4px}
+.profile-trigger{width:36px;height:36px;border-radius:50%;border:2px solid rgba(139,108,255,.5);background:linear-gradient(135deg,#4338ca,#0284c7);color:#fff;font:700 .78rem inherit;cursor:pointer;display:grid;place-items:center}
+.profile-menu{position:absolute;top:calc(100% + 10px);left:0;width:242px;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 20px 44px rgba(15,23,42,.18);display:none;flex-direction:column;gap:2px;z-index:50}
+.profile-menu.open{display:flex}
+.profile-header{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.profile-name{font-size:.9rem;font-weight:700}
+.profile-sub{font-size:.76rem;color:var(--muted)}
+.menu-item{width:100%;border:0;background:transparent;color:var(--ink);font:500 .85rem inherit;text-align:left;padding:9px 10px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.menu-item:hover{background:var(--lavender-soft)}
+.menu-item.danger{color:var(--danger)}
+.menu-pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--lavender-soft)}
+:root[data-theme="dark"] .profile-menu{background:rgba(9,17,36,.96);color:#eaf3ff}
 .vbar-lbl{font-size:.74rem;color:var(--muted);text-align:center}
 @keyframes growY{from{transform:scaleY(0);opacity:.2}to{transform:scaleY(1);opacity:1}}
 @keyframes growX{from{transform:scaleX(0);opacity:.2}to{transform:scaleX(1);opacity:1}}
@@ -102,7 +120,20 @@ textarea:focus{border-color:var(--ink)}
 <div class="frame">
 <div class="pill-nav-wrap">
 <nav class="pill-nav" aria-label="Main navigation">
-<div class="nav-avatar" title="QuickCourt Admin" aria-label="Admin profile picture"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><circle cx="18" cy="13" r="6" fill="#ffffff" fill-opacity="0.92"/><path d="M6.5 31c1.8-5.8 6.2-9 11.5-9s9.7 3.2 11.5 9" fill="#ffffff" fill-opacity="0.92"/></svg></div>
+<div class="profile-wrap">
+  <button type="button" class="profile-trigger" id="profile-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Admin profile menu" title="Admin Profile">QA</button>
+  <div class="profile-menu" id="profile-menu" role="menu">
+    <div class="profile-header">
+      <div class="profile-name">QuickCourt Admin</div>
+      <div class="profile-sub">Platform Governance · Admin</div>
+    </div>
+    <button type="button" class="menu-item" role="menuitem" id="menu-theme-btn"><span>Theme Mode</span><span class="menu-pill" id="menu-theme-pill">Light</span></button>
+    <button type="button" class="menu-item" role="menuitem" onclick="switchView('requests'); closeProfileMenu();"><span>Approval Requests</span><span class="menu-pill" id="menu-req-badge">0</span></button>
+    <button type="button" class="menu-item" role="menuitem" onclick="switchView('analytics'); closeProfileMenu();"><span>Platform Analytics</span></button>
+    <button type="button" class="menu-item" role="menuitem" onclick="switchView('users'); closeProfileMenu();"><span>User Governance</span></button>
+    <button type="button" class="menu-item danger" role="menuitem" onclick="localStorage.removeItem('qc_role'); window.location.href='login.html';"><span>Sign Out</span></button>
+  </div>
+</div>
 <button class="nav-btn active" data-view="home">Home</button>
 <button class="nav-btn" data-view="dashboard">Dashboard</button>
 <button class="nav-btn" data-view="venues">Venues</button>
@@ -476,7 +507,37 @@ function toggleBanUser(id) {
   $(id).addEventListener("input", renderUsers);
   $(id).addEventListener("change", renderUsers);
 });
-function renderAll() { renderPayments(); renderVenues(); renderRequests(); renderAnalytics(); renderUsers(); }
+const profileBtn = $("profile-btn");
+const profileMenu = $("profile-menu");
+function closeProfileMenu() {
+  if (!profileMenu) return;
+  profileMenu.classList.remove("open");
+  profileBtn.setAttribute("aria-expanded", "false");
+}
+if (profileBtn && profileMenu) {
+  profileBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = profileMenu.classList.toggle("open");
+    profileBtn.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".profile-wrap")) closeProfileMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeProfileMenu();
+  });
+}
+const menuThemeBtn = $("menu-theme-btn");
+if (menuThemeBtn) menuThemeBtn.addEventListener("click", () => { $("theme").click(); });
+function renderAll() {
+  renderPayments();
+  renderVenues();
+  renderRequests();
+  renderAnalytics();
+  renderUsers();
+  if ($("menu-req-badge")) $("menu-req-badge").textContent = venues.filter(v => v.status === "pending").length;
+  if ($("menu-theme-pill")) $("menu-theme-pill").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Dark" : "Light";
+}
 renderAll();
 </script>
 <style>

@@ -49,8 +49,17 @@
     :root[data-theme="dark"] .stat-card,
     :root[data-theme="dark"] .venue-card,
     :root[data-theme="dark"] .pill-nav,
+    :root[data-theme="dark"] .modal-card,
     :root[data-theme="dark"] input,
     :root[data-theme="dark"] select { background: rgba(9, 17, 36, 0.92); color: #eaf3ff; }
+    :root[data-theme="dark"] .btn-dark,
+    :root[data-theme="dark"] .nav-btn.active { background: linear-gradient(110deg, #4338ca, #2563eb, #0891b2); color: #ffffff; }
+    :root[data-theme="dark"] .btn-dark:hover { background: linear-gradient(110deg, #4f46e5, #3b82f6, #06b6d4); color: #ffffff; }
+    :root[data-theme="dark"] .btn-outline { background: rgba(15, 27, 54, 0.9); color: #eaf3ff; border-color: rgba(139, 108, 255, 0.38); }
+    :root[data-theme="dark"] .btn-outline:hover { background: rgba(30, 48, 92, 0.95); color: #ffffff; border-color: rgba(139, 108, 255, 0.75); }
+    :root[data-theme="dark"] .btn-green { background: #059669; color: #ffffff; }
+    :root[data-theme="dark"] .btn-green:hover { background: #10b981; color: #ffffff; }
+    :root[data-theme="dark"] .toast { background: #eaf3ff; color: #040916; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; min-height: 100vh; }
@@ -312,6 +321,18 @@
       place-items: center;
       box-shadow: var(--shadow-pill);
     }
+    .profile-wrap { position: relative; margin-right: 4px; }
+    .profile-trigger { width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(139, 108, 255, 0.5); background: linear-gradient(135deg, #4338ca, #0284c7); color: #fff; font: 700 0.78rem inherit; cursor: pointer; display: grid; place-items: center; }
+    .profile-menu { position: absolute; top: calc(100% + 10px); left: 0; width: 242px; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 8px; box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18); display: none; flex-direction: column; gap: 2px; z-index: 50; }
+    .profile-menu.open { display: flex; }
+    .profile-header { padding: 8px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+    .profile-name { font-size: 0.9rem; font-weight: 700; }
+    .profile-sub { font-size: 0.76rem; color: var(--muted); }
+    .menu-item { width: 100%; border: 0; background: transparent; color: var(--ink); font: 500 0.85rem inherit; text-align: left; padding: 9px 10px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+    .menu-item:hover { background: var(--lavender-soft); }
+    .menu-item.danger { color: var(--danger); }
+    .menu-pill { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--lavender-soft); }
+    :root[data-theme="dark"] .profile-menu { background: rgba(9, 17, 36, 0.96); color: #eaf3ff; }
     :root[data-theme="dark"] .chart-card { background: rgba(9, 17, 36, 0.92); color: #eaf3ff; }
   </style>
 </head>
@@ -321,7 +342,20 @@
     <!-- Floating Pill Navbar -->
     <div class="pill-nav-wrap">
       <nav class="pill-nav" aria-label="Owner navigation">
-        <div class="nav-avatar" title="QuickCourt Owner" aria-label="Owner profile picture"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><circle cx="18" cy="13" r="6" fill="#ffffff" fill-opacity="0.92"/><path d="M6.5 31c1.8-5.8 6.2-9 11.5-9s9.7 3.2 11.5 9" fill="#ffffff" fill-opacity="0.92"/></svg></div>
+        <div class="profile-wrap">
+          <button type="button" class="profile-trigger" id="profile-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Owner profile menu" title="Owner Profile">QO</button>
+          <div class="profile-menu" id="profile-menu" role="menu">
+            <div class="profile-header">
+              <div class="profile-name">QuickCourt Owner</div>
+              <div class="profile-sub">Facility Partner · Owner</div>
+            </div>
+            <button type="button" class="menu-item" role="menuitem" id="menu-theme-btn"><span>Theme Mode</span><span class="menu-pill" id="menu-theme-pill">Light</span></button>
+            <button type="button" class="menu-item" role="menuitem" onclick="switchView('facilities'); closeProfileMenu();"><span>Manage Facilities</span></button>
+            <button type="button" class="menu-item" role="menuitem" onclick="switchView('analytics'); closeProfileMenu();"><span>Owner Analytics</span></button>
+            <button type="button" class="menu-item" role="menuitem" onclick="switchView('billing'); closeProfileMenu();"><span>Billing &amp; Plan</span></button>
+            <button type="button" class="menu-item danger" role="menuitem" onclick="localStorage.removeItem('qc_role'); window.location.href='login.html';"><span>Sign Out</span></button>
+          </div>
+        </div>
         <button class="nav-btn active" data-view="overview">Overview</button>
         <button class="nav-btn" data-view="facilities">Facilities</button>
         <button class="nav-btn" data-view="bookings">Bookings</button>
@@ -973,12 +1007,37 @@
       `;
     }
 
+    const profileBtn = document.getElementById("profile-btn");
+    const profileMenu = document.getElementById("profile-menu");
+    function closeProfileMenu() {
+      if (!profileMenu) return;
+      profileMenu.classList.remove("open");
+      profileBtn.setAttribute("aria-expanded", "false");
+    }
+    if (profileBtn && profileMenu) {
+      profileBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = profileMenu.classList.toggle("open");
+        profileBtn.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".profile-wrap")) closeProfileMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeProfileMenu();
+      });
+    }
+    const menuThemeBtn = document.getElementById("menu-theme-btn");
+    if (menuThemeBtn) menuThemeBtn.addEventListener("click", () => { document.getElementById("theme").click(); });
+
     function renderAll() {
       renderOverview();
       renderFacilities();
       renderBookings();
       renderBilling();
       renderAnalytics();
+      const pill = document.getElementById("menu-theme-pill");
+      if (pill) pill.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Dark" : "Light";
     }
 
     (() => {
