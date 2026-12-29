@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <style>
     :root {
       --ink: #1a1d21;
@@ -553,6 +554,14 @@
           <button type="button" class="btn btn-outline" id="scan-qr-cam-btn">Scan Camera QR</button>
           <button type="button" class="btn btn-green" id="verify-qr-btn">Verify &amp; Check in</button>
         </div>
+        <div id="qr-cam-box" style="display:none; margin-top:14px; padding:12px; border-radius:14px; border:1px solid var(--line); background:rgba(15,23,42,.04); text-align:center;">
+          <video id="qr-video" playsinline muted style="width:100%; max-width:340px; border-radius:12px; display:block; margin:0 auto 10px; background:#000;"></video>
+          <canvas id="qr-scan-canvas" hidden></canvas>
+          <div style="display:flex; justify-content:center; align-items:center; gap:10px;">
+            <span style="font-size:0.82rem; color:var(--muted);">Point camera at the player's QR ticket</span>
+            <button type="button" class="btn btn-outline" id="stop-qr-cam-btn" style="padding:6px 12px; font-size:0.8rem;">Stop Camera</button>
+          </div>
+        </div>
         <div id="qr-verify-result" style="display:none; margin-top:14px; padding:12px 14px; border-radius:12px; border:1px solid var(--line); font-size:0.88rem;"></div>
       </div>
 
@@ -943,18 +952,26 @@
     renderAll();
     });
 
-    function extractTicketId(raw) {
+    function parseQrPayload(raw) {
       const val = String(raw || "").trim();
-      if (!val) return "";
+      if (!val) return { code: "", venue: "", slot: "", amount: 0, isFullQr: false };
       if (val.toUpperCase().startsWith("QC|")) {
-        return (val.split("|")[1] || "").trim().toUpperCase();
+        const parts = val.split("|");
+        return {
+          code: (parts[1] || "").trim().toUpperCase(),
+          venue: (parts[2] || "").trim(),
+          slot: (parts[3] || "").trim(),
+          amount: Number(parts[4] || 0),
+          isFullQr: true
+        };
       }
-      return val.toUpperCase();
+      return { code: val.toUpperCase(), venue: "", slot: "", amount: 0, isFullQr: false };
     }
 
     document.getElementById("verify-qr-btn").addEventListener("click", () => {
       const rawInput = document.getElementById("qr-input").value;
-      const code = extractTicketId(rawInput);
+      const parsed = parseQrPayload(rawInput);
+      const code = parsed.code;
       const resBox = document.getElementById("qr-verify-result");
       bookings = loadJSON(BOOKING_STORAGE_KEY, DEFAULT_BOOKINGS);
       const playerBookings = loadJSON("quickcourt_player_bookings_v1", []);
@@ -965,21 +982,23 @@
         resBox.style.display = "block";
         resBox.style.borderColor = "rgba(239, 68, 68, 0.45)";
         resBox.style.background = "rgba(239, 68, 68, 0.08)";
-        resBox.innerHTML = `<strong style="color:#ef4444;">INVALID TICKET (${code})</strong> &mdash; This booking was cancelled by the player.`;
+        resBox.innerHTML = `<strong style="color:#ef4444;">ACCESS DENIED &middot; CANCELLED TICKET (${code})</strong> &mdash; This booking was cancelled by the player.`;
         showToast(`Ticket ${code} was cancelled.`);
         return;
       }
 
-      if (!booking && !pMatch) {
+      if (!booking && !pMatch && !(parsed.isFullQr && code.startsWith("QC-") && parsed.venue)) {
         resBox.style.display = "block";
         resBox.style.borderColor = "rgba(239, 68, 68, 0.45)";
         resBox.style.background = "rgba(239, 68, 68, 0.08)";
-        resBox.innerHTML = `<strong style="color:#ef4444;">INVALID TICKET</strong> &mdash; No booking found for <code>${code || "(empty)"}</code>.`;
+        resBox.innerHTML = `<strong style="color:#ef4444;">ACCESS DENIED &middot; INVALID TICKET</strong> &mdash; No booking found for <code>${code || "(empty)"}</code>.`;
         showToast(`Ticket ${code || "(empty)"} not found.`);
         return;
       }
 
-      const target = booking || { id: pMatch.id, venue: pMatch.venue, slot: pMatch.slot, amount: pMatch.pricePaid, status: "Confirmed" };
+      const target = booking || (pMatch
+        ? { id: pMatch.id, venue: pMatch.venue, slot: pMatch.slot, amount: pMatch.pricePaid, status: "Confirmed" }
+        : { id: code, venue: parsed.venue, slot: parsed.slot || "Verified Slot", amount: parsed.amount || 0, status: "Confirmed" });
       if (!booking) bookings.unshift(target);
       const wasCheckedIn = target.status === "Checked in";
       target.status = "Checked in";
@@ -988,39 +1007,73 @@
       resBox.style.display = "block";
       resBox.style.borderColor = "rgba(16, 185, 129, 0.45)";
       resBox.style.background = "rgba(16, 185, 129, 0.08)";
-      resBox.innerHTML = `<strong style="color:#10b981;">VALID TICKET &middot; ${wasCheckedIn ? "ALREADY CHECKED IN" : "CHECKED IN"}</strong><br>${target.id} &middot; ${target.venue} &middot; ${target.slot} (₹${Number(target.amount || 0).toLocaleString("en-IN")})`;
-      showToast(`${target.id} verified and checked in!`);
+      resBox.innerHTML = `<strong style="color:#10b981;">ACCESS GRANTED &middot; ${wasCheckedIn ? "ALREADY CHECKED IN" : "VALID TICKET"}</strong><br>${target.id} &middot; ${target.venue} &middot; ${target.slot} (₹${Number(target.amount || 0).toLocaleString("en-IN")})`;
+      showToast(`${target.id} verified — access granted!`);
       renderBookings();
       renderOverview();
     });
 
+    let activeQrStream = null;
+    let activeQrRaf = null;
+    function stopQrCamera() {
+      if (activeQrRaf) { cancelAnimationFrame(activeQrRaf); activeQrRaf = null; }
+      if (activeQrStream) { activeQrStream.getTracks().forEach(t => t.stop()); activeQrStream = null; }
+      const box = document.getElementById("qr-cam-box");
+      if (box) box.style.display = "none";
+    }
+    document.getElementById("stop-qr-cam-btn")?.addEventListener("click", stopQrCamera);
+
     document.getElementById("scan-qr-cam-btn").addEventListener("click", async () => {
-      if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) {
-        showToast("Camera QR scan not supported here — paste the QR payload or Ticket ID (e.g. QC-1042).");
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showToast("Camera API unavailable here (use HTTPS or localhost) — paste the Ticket ID.");
         document.getElementById("qr-input").focus();
         return;
       }
+      stopQrCamera();
+      const camBox = document.getElementById("qr-cam-box");
+      const video = document.getElementById("qr-video");
+      const canvas = document.getElementById("qr-scan-canvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        const video = document.createElement("video");
-        video.srcObject = stream;
+        activeQrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = activeQrStream;
         await video.play();
-        const detector = new BarcodeDetector({ formats: ["qr_code"] });
-        showToast("Point camera at player QR ticket...");
-        let found = null;
-        for (let i = 0; i < 40 && !found; i++) {
-          const codes = await detector.detect(video);
-          if (codes.length) found = codes[0].rawValue;
-          else await new Promise(r => setTimeout(r, 250));
-        }
-        stream.getTracks().forEach(t => t.stop());
-        if (found) {
-          document.getElementById("qr-input").value = found;
-          document.getElementById("verify-qr-btn").click();
-        } else {
-          showToast("No QR detected. You can paste the Ticket ID directly.");
-        }
+        camBox.style.display = "block";
+        showToast("Camera active — point at player QR ticket.");
+        const detector = ("BarcodeDetector" in window) ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
+        let busy = false;
+        const tick = async () => {
+          if (!activeQrStream) return;
+          if (!busy && video.readyState >= 2) {
+            busy = true;
+            try {
+              let found = null;
+              if (detector) {
+                const codes = await detector.detect(video);
+                if (codes.length) found = codes[0].rawValue;
+              }
+              if (!found && typeof window.jsQR === "function") {
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const qr = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "dontInvert" });
+                if (qr && qr.data) found = qr.data;
+              }
+              if (found) {
+                stopQrCamera();
+                document.getElementById("qr-input").value = found;
+                document.getElementById("verify-qr-btn").click();
+                return;
+              }
+            } catch {}
+            busy = false;
+          }
+          activeQrRaf = requestAnimationFrame(tick);
+        };
+        activeQrRaf = requestAnimationFrame(tick);
       } catch (err) {
+        stopQrCamera();
         showToast("Camera permission denied or unavailable. Enter Ticket ID manually.");
       }
     });
